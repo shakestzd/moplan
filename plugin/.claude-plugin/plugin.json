@@ -1,0 +1,6 @@
+{
+  "name": "planbook",
+  "version": "0.1.0",
+  "description": "CRISPI structured planning for AI-assisted development. Create plans with vertical slices, design questions, dual-agent critique, and interactive review.",
+  "author": "htmlgraph"
+}
