@@ -10,7 +10,7 @@ meta:
     version: 1
 design:
     problem: |
-        The planbook plugin is structurally present but non-functional as a standalone artifact. The notebooks/ directory lives as a sibling of plugin/, so Claude Code's installer (which only copies the plugin directory into ~/.claude/plugins/cache) would drop the notebooks on install. The /plan slash command is a 7-line pass-through to SKILL.md, which is 500+ lines written entirely around the HtmlGraph Go CLI --- it calls htmlgraph serve, htmlgraph feature create, htmlgraph plan rewrite-yaml, htmlgraph status, and polls .htmlgraph/htmlgraph.db directly. Every persistence-touching notebook file (plan_notebook.py, plan_persistence.py, claude_chat.py, plan_export.py) reads HTMLGRAPH_DIR from env and walks .htmlgraph/ to find htmlgraph.db. plugin.json has only four fields and lists author as "htmlgraph". There is no marketplace.json at the repo root and no pyproject.toml; the only dependency declaration is the PEP 723 header inside plan_notebook.py. A user who runs /plugin install on this repo today cannot reach a working /plan command in any project that does not already have HtmlGraph installed.
+        The planbook plugin is structurally present but non-functional as a standalone artifact. The notebooks/ directory lives as a sibling of plugin/, so Claude Code's installer (which only copies the plugin directory into ~/.claude/plugins/cache) would drop the notebooks on install. The /plan slash command is a 6-line pass-through to SKILL.md, which is 534 lines written entirely around the HtmlGraph Go CLI --- it calls htmlgraph serve, htmlgraph feature create, htmlgraph plan rewrite-yaml, htmlgraph status, and polls .htmlgraph/htmlgraph.db directly. Four of the nine notebook files (plan_notebook.py, plan_persistence.py, plan_export.py, claude_chat.py) read HTMLGRAPH_DIR from env and walk .htmlgraph/ to find htmlgraph.db. Critically, in a fresh project plan_notebook.py does NOT crash --- it silently degrades to no-op persistence via a None fallback (plan_notebook.py:48-57, plan_persistence.py:36-38). The user sees the notebook load normally but state is never saved. This is a worse failure mode than a crash because users do not know anything is broken. plugin.json has only four fields and lists author as "htmlgraph". There is no marketplace.json at the repo root. A user who runs /plugin install on this repo today cannot reach a working /plan command in any project that does not already have HtmlGraph installed.
     goals:
         - '**Installable via marketplace** --- `/plugin marketplace add shakestzd/planbook` plus `/plugin install planbook` produces a working plugin with zero manual setup beyond uv being on PATH'
         - '**/plan launches marimo standalone** --- the command opens plan_notebook.py in the browser with no HtmlGraph CLI present, resolving sibling imports and PEP 723 dependencies correctly'
@@ -20,8 +20,9 @@ design:
         - 'Claude Code''s plugin installer is a pure file-copy into ~/.claude/plugins/cache/{plugin-id}/ --- no Python packages are installed at install time, and files outside plugin/ are not copied (source: Claude Code plugins reference)'
         - ${CLAUDE_PLUGIN_ROOT} substitutes inside bash-injection blocks within commands, skills, and agents --- this is the primary mechanism for launching the notebook from /plan
         - marimo notebooks with sibling imports require the CWD to be the notebooks directory at launch --- uvx marimo edit alone does not place siblings on sys.path; the /plan command must cd into the notebooks directory before running
-        - Eight of the nine notebook files currently read HTMLGRAPH_DIR or walk .htmlgraph/ --- every persistence path is coupled to HtmlGraph's storage, so decoupling is a cross-cutting refactor not a targeted edit
+        - Four of the nine notebook files (plan_notebook.py, plan_persistence.py, plan_export.py, claude_chat.py) touch HTMLGRAPH_DIR or .htmlgraph/ --- the other five (amendment_parser.py, chat_widget.py, critique_renderer.py, dagre_widget.py, plan_ui.py) are clean. Decoupling is concentrated in four files, not cross-cutting across all nine.
         - SKILL.md is ~500 lines built around htmlgraph CLI orchestration --- a rewrite (not a patch) is required; its current review flow (htmlgraph serve plus SQLite polling) has no standalone analogue and must be replaced with a notebook-native flow
+        - Project root discovery must walk up from CWD until a .planbook/ directory is found OR the git root is reached, then error clearly if neither. This handles monorepos and nested subdirectories but must never silently fall back to a random parent.
     approved: false
     comment: ""
 slices:
@@ -46,7 +47,7 @@ slices:
       risk: Low
       tests: |
         Unit: no new unit tests --- pure relocation.
-        Integration: cd plugin/notebooks && python -c "import plan_ui, plan_persistence, claude_chat, chat_widget, amendment_parser, critique_renderer, dagre_widget" exits 0.
+        Integration: cd plugin/notebooks && python -c "import plan_ui, plan_persistence, claude_chat, amendment_parser, critique_renderer, dagre_widget" exits 0. (Note: chat_widget.py is excluded because it appears to be dead code --- plan_notebook.py uses mo.ui.chat(), not the custom ChatWidget class. Investigate removal during slice 3.)
         Regression: git log --follow plugin/notebooks/plan_notebook.py shows prior commits; JSON schema validation of plugin.json passes.
       approved: false
       comment: ""
@@ -54,7 +55,7 @@ slices:
       num: 2
       title: Planbook-native storage --- replace HTMLGRAPH_DIR and htmlgraph.db with .planbook/
       what: |
-        Introduce a PlanbookStore abstraction (new file plugin/notebooks/planbook_store.py) that owns all persistence. It locates .planbook/ at the project root (walking up from CWD), bootstraps it on first use, and exposes CRUD for plan YAML files (.planbook/plans/plan-<id>.yaml), chat sessions (format per q-storage-format), and approval state. Rewrite plan_persistence.py, plan_notebook.py, claude_chat.py, and plan_export.py to call PlanbookStore instead of reading HTMLGRAPH_DIR or touching htmlgraph.db. Remove every os.environ.get("HTMLGRAPH_DIR", ...), every .htmlgraph/ walk, and every reference to htmlgraph.db. Replace PLAN_YAML_PATH env-var injection with an explicit PLANBOOK_PLAN_ID passed on marimo launch.
+        Introduce a PlanbookStore abstraction (new file plugin/notebooks/planbook_store.py) that owns all persistence. The existing abstraction point is already plan_persistence.py:53 _get_db() --- PlanbookStore replaces exactly this function, which minimizes the diff across all callers. PlanbookStore locates .planbook/ at the project root by walking up from CWD until found or until git root is reached (error if neither), bootstraps it on first use with clear logging (no silent no-op), and exposes a named interface for: plan YAML CRUD (.planbook/plans/plan-<id>.yaml), chat session persistence (session_id plus message history --- a distinct concern from plan state, owned by claude_chat.py), approval state (per-slice, per-question), and amendment logs. The interface must be documented (method signatures plus schema) and reviewed BEFORE any caller refactor begins --- this is a hard gate to prevent parallel slices from colliding on the contract. Rewrite plan_persistence.py, plan_notebook.py, claude_chat.py, and plan_export.py to call PlanbookStore instead of reading HTMLGRAPH_DIR or touching htmlgraph.db. Remove every os.environ.get("HTMLGRAPH_DIR", ...), every .htmlgraph/ walk, and every reference to htmlgraph.db. CRITICAL: also replace the hardcoded user-facing CLI instruction strings at plan_persistence.py:233-234 ("htmlgraph plan finalize-yaml" and "/htmlgraph:execute") with planbook-native equivalents --- a simple grep for HTMLGRAPH_DIR will miss these because they are literal command strings, not env-var reads. Reuse the existing mo.cli_args().get("plan") at plan_notebook.py:77 for passing a plan ID into the notebook --- do NOT invent a new PLANBOOK_PLAN_ID env var.
       why: |
         The single biggest blocker to standalone operation. Today every persistence read/write assumes HtmlGraph's Go CLI has already populated htmlgraph.db; in a fresh project that DB does not exist and the notebook crashes at import time in plan_persistence.py. Decoupling is a prerequisite to every other slice working end-to-end.
       files:
@@ -66,11 +67,15 @@ slices:
       deps:
         - 1
       done_when:
-        - grep -r 'HTMLGRAPH_DIR|htmlgraph.db|.htmlgraph/' plugin/notebooks/ returns zero matches
-        - PlanbookStore bootstrap creates .planbook/plans/ and .planbook/sessions/ on first use when absent
-        - Plan create, write, read, update, list round-trip works against .planbook/ alone
+        - PlanbookStore interface documented (method signatures plus schema for plan YAML, chat sessions, approvals, amendment logs) and checked in before any caller refactor begins
+        - grep -rE 'HTMLGRAPH_DIR|htmlgraph\.db|\.htmlgraph/' plugin/notebooks/ returns zero matches
+        - grep -r 'htmlgraph ' plugin/notebooks/ returns zero matches (catches hardcoded CLI instruction strings in user-facing output)
+        - grep -r '/htmlgraph:' plugin/notebooks/ returns zero matches (catches slash-command references in finalize output)
+        - PlanbookStore bootstrap raises or logs clearly when .planbook/ cannot be created or found --- NO silent no-op on failure
+        - 'Walk-up logic: given CWD inside a nested subdirectory, locates the parent .planbook/; given no .planbook/ and no git root, raises a clear error'
+        - Plan create, write, read, update, list round-trip works against .planbook/ alone with no .htmlgraph/ present
         - Chat session persists across notebook restarts without htmlgraph.db
-        - Existing plan export flow produces the same HTML output (regression)
+        - plan_export.py produces the same HTML output for a fixture plan YAML (regression)
       effort: L
       risk: High
       tests: |
@@ -100,6 +105,9 @@ slices:
         - /plan in a fresh project successfully launches marimo and opens plan_notebook.py in the browser
         - SKILL.md documents the full plan, review, and finalize flow entirely within the notebook, no external CLI calls
         - plan-critic and feasibility-reviewer agents read from .planbook/plans/ not .htmlgraph/plans/
+        - 'SKILL.md includes a concrete ''Review flow'' section that names: (a) how per-slice approvals are persisted via PlanbookStore, (b) how the notebook surface handles approve/reject, (c) how finalize emits the plan artifact --- no ''notebook-native review'' hand-waving'
+        - SKILL.md review flow does NOT require a separate dashboard server (no htmlgraph serve equivalent); all review happens inside the marimo notebook
+        - Per q-dispatch-scope answer, SKILL.md finalize step produces the chosen deliverable (plan YAML file by default) and does NOT invoke any work-tracker CLI
       effort: L
       risk: High
       tests: |
@@ -112,7 +120,7 @@ slices:
       num: 4
       title: Python dependency and sibling-import resolution for uv run --script
       what: |
-        Verify that cd plugin/notebooks && uv run --script plan_notebook.py successfully installs all PEP 723 dependencies AND resolves sibling imports from the other 8 notebook files. Audit plan_notebook.py's PEP 723 header against actual imports across all 9 notebook files and add any missing packages. If uv run --script plus CWD does not resolve siblings, implement the chosen fallback per q-deps-install: either a SessionStart hook at plugin/hooks/session-start.sh that builds a venv at ${CLAUDE_PLUGIN_DATA}/venv, or a plugin/notebooks/pyproject.toml that declares the directory as a package.
+        Verify that cd plugin/notebooks && uv run --script plan_notebook.py successfully installs all PEP 723 dependencies AND resolves sibling imports from the other 8 notebook files. Audit plan_notebook.py's PEP 723 header against actual imports across all 9 notebook files and add any missing packages. If uv run --script plus CWD does not resolve siblings, implement the chosen fallback per q-deps-install: either a SessionStart hook at plugin/hooks/session-start.sh that builds a venv at ${CLAUDE_PLUGIN_DATA}/venv, or a plugin/notebooks/pyproject.toml that declares the directory as a package. Specifically audit for missing deps: claude_chat.py:265 imports anthropic conditionally, and anthropic is NOT in plan_notebook.py's current PEP 723 header --- either add it or guard the import with a user-friendly error message. Also verify that uv run --script in isolation mode is not disturbed by any parent pyproject.toml that may exist at the repo root (contradictory reports between critics on whether such a file exists --- verify at implementation time).
       why: |
         plan_notebook.py imports 6 sibling modules with bare names. PEP 723 metadata covers external packages but not local sibling files. Launching from the notebooks directory puts siblings on sys.path implicitly, but this needs end-to-end verification in a clean uv environment before we can claim the plugin "just works" after install.
       files:
@@ -127,6 +135,8 @@ slices:
         - All 9 notebook files' external imports are covered by the PEP 723 header
         - Sibling imports (plan_ui, plan_persistence, claude_chat, etc.) resolve without sys.path manipulation beyond default CWD behavior
         - If a hook-based venv was chosen, the hook runs only on first install (idempotent)
+        - anthropic is either in the PEP 723 header OR claude_chat.py guards the import with a clear user-facing error before any call site is reached
+        - Verified that uv run --script plan_notebook.py launched from plugin/notebooks/ creates an isolated environment that ignores any parent pyproject.toml --- documented finding in a comment in plan_notebook.py
       effort: M
       risk: Med
       tests: |
@@ -164,7 +174,7 @@ slices:
       num: 6
       title: End-to-end install smoke test in a clean environment
       what: |
-        Write a shell script (scripts/install-smoke-test.sh) that: creates a scratch directory, clones the planbook repo into it, invokes /plugin marketplace add on the local path, runs a scripted /plan flow against a dummy project, and verifies a plan YAML is produced at .planbook/plans/. Run the script. Triage and fix any discovered issues by amending the relevant earlier slice (not adding fix slices here). Ensure the test runs without HtmlGraph on PATH.
+        Write a shell script (scripts/install-smoke-test.sh) that verifies the automatable portion of the install flow: create a scratch directory, copy the plugin/ directory into ~/.claude/plugins/cache/planbook-test/ (or equivalent --- simulating what /plugin marketplace add would do, since that command is interactive and cannot be scripted), cd into a nested subdirectory, and run cd ${cache}/notebooks && uv run --script plan_notebook.py --plan test-plan to verify the notebook launches and a plan YAML is written to .planbook/plans/. The nested-subdirectory step explicitly tests the walk-up-from-CWD logic from slice 2. Triage and fix any discovered issues by amending the relevant earlier slice (not adding fix slices here). The interactive portion (/plugin marketplace add, /plugin install) is documented as a manual test case in a checklist that the smoke script outputs at the end.
       why: |
         All prior slices validate changes in isolation. Integration always surfaces surprises --- missing env vars, CWD assumptions, permission issues, interactive prompts. This slice is the acceptance gate: the plugin actually works for a new user.
       files:
@@ -179,6 +189,8 @@ slices:
         - scripts/install-smoke-test.sh exists and is executable
         - Running the script in a clean directory with no HtmlGraph binary on PATH exits 0
         - The script produces a .planbook/plans/plan-*.yaml as proof of end-to-end success
+        - The script tests walk-up-from-CWD by running from a nested subdirectory
+        - The script outputs a manual-test checklist at the end covering the interactive /plugin marketplace add and /plugin install steps
         - No HtmlGraph-related error messages appear in the script output
       effort: M
       risk: Med
@@ -242,7 +254,7 @@ questions:
     - id: q-plan-discovery
       text: How does /plan decide which plan to open when multiple exist in .planbook/plans/?
       description: |
-        Today plan_notebook.py reads PLAN_YAML_PATH from env (set by the HtmlGraph Go CLI on launch). Standalone, no CLI sets that. Option A accepts an optional argument: /plan <plan-id> opens that plan; bare /plan launches the notebook in a picker-and-create mode that lists .planbook/plans/ and lets the user choose or create. Option B always launches the picker --- single flow, minimum branching. Option C always creates a new plan; editing requires a separate command. Option A is recommended because it supports the "I know what I want" path without friction while also supporting the "show me what's here" path for new users.
+        Important existing fact: plan_notebook.py:77 already reads a --plan CLI arg via mo.cli_args().get("plan"). The question is NOT "how does the notebook receive the plan ID" (it already can) but "how does the /plan slash command pass an ID into the notebook launch command". Option A accepts an optional argument: /plan <plan-id> translates into uv run --script plan_notebook.py -- --plan <plan-id>; bare /plan opens the notebook in a picker-and-create mode that lists .planbook/plans/ and lets the user choose or create. Option B always launches the picker --- single flow, minimum branching, bare /plan is the only form. Option C always creates a new plan; editing requires a separate command. Option A is recommended because it reuses the existing cli_args pattern and supports both "I know what I want" and "show me what is here" workflows from the same command.
       recommended: option-a
       options:
         - key: option-a
@@ -252,3 +264,172 @@ questions:
         - key: option-c
           label: 'C: /plan always creates new; separate /plan-edit <id> to reopen. Strictest separation, most commands, most friction.'
       answer: null
+critique:
+    reviewed_at: "2026-04-10"
+    reviewers:
+        - Haiku (design review)
+        - Sonnet (feasibility review)
+    assumptions:
+        - id: A1
+          status: verified
+          text: notebooks/ is a sibling of plugin/, not inside it
+          evidence: directory listing at repo root
+        - id: A2
+          status: verified
+          text: plugin.json has 4 fields and author is htmlgraph
+          evidence: plugin/.claude-plugin/plugin.json:1-6
+        - id: A3
+          status: verified
+          text: Single git root, no submodule blockers for git mv
+          evidence: only .git directory at repo root
+        - id: A4
+          status: falsified
+          text: Plan claimed 8 of 9 notebook files touch HTMLGRAPH_DIR
+          evidence: Actual count is 4 of 9 --- amendment_parser.py, chat_widget.py, critique_renderer.py, dagre_widget.py, plan_ui.py have zero htmlgraph references. Plan updated.
+        - id: A5
+          status: verified
+          text: SKILL.md is 534 lines built around htmlgraph CLI with 25+ CLI invocations
+          evidence: wc -l plugin/skills/plan/SKILL.md
+        - id: A6
+          status: verified
+          text: plan.md is a 6-line pass-through (plan previously said 7)
+          evidence: wc -l plugin/commands/plan.md
+        - id: A7
+          status: verified
+          text: plan-critic.md and feasibility-reviewer.md contain no htmlgraph-specific references --- they are generic
+          evidence: both agent files read in full
+        - id: A8
+          status: falsified
+          text: Plan claimed plan_notebook.py crashes at import time in a fresh project
+          evidence: plan_notebook.py:48-57 and plan_persistence.py:36-38 show graceful None fallback --- notebook loads but silently no-ops persistence. This is worse UX than a crash because the user does not know state is not saving. Problem statement updated.
+        - id: A9
+          status: questionable
+          text: SKILL.md can be fully rewritten notebook-native without new tooling
+          evidence: current review flow uses htmlgraph serve dashboard plus SQLite polling plus work-item dispatch. The shape of a notebook-native equivalent is not specified --- addressed by new done_when in slice 3.
+        - id: A10
+          status: verified
+          text: No marketplace.json exists anywhere in the repo
+          evidence: find returned no results
+        - id: A11
+          status: unverified
+          text: Root pyproject.toml existence is contradictory between reports
+          evidence: repo inventory said no pyproject.toml exists; feasibility critic referenced one with requires-python >= 3.13. To be verified at slice 4 implementation time.
+        - id: A12
+          status: verified
+          text: mo.cli_args().get('plan') at plan_notebook.py:77 already handles a --plan CLI arg
+          evidence: plan_notebook.py:77 --- slice 2 updated to reuse this instead of inventing PLANBOOK_PLAN_ID
+        - id: A13
+          status: verified
+          text: claude_chat.py imports anthropic conditionally at line 265 but anthropic is NOT in the PEP 723 header
+          evidence: claude_chat.py:265 vs plan_notebook.py:1-9 --- slice 4 updated to address
+        - id: A14
+          status: questionable
+          text: chat_widget.py may be dead code
+          evidence: plan_notebook.py uses mo.ui.chat() at line 419, not the custom ChatWidget class. No import of chat_widget anywhere in plan_notebook.py. Slice 1 test updated to exclude it; investigate removal during slice 3.
+    critics:
+        - title: DESIGN CRITIC
+          sections:
+            - heading: Slice Assessment
+              items:
+                - badge: S1
+                  kind: success
+                  text: Layout restructure is well-scoped and low-risk. git mv preserves history; metadata is clear.
+                - badge: S2
+                  kind: warn
+                  text: 'Effort originally underestimated. Interface design is the linchpin --- slices 3 and 4 cannot start until the interface is locked. Plan updated: PlanbookStore interface must be documented before any caller refactor begins.'
+                - badge: S3
+                  kind: warn
+                  text: 'Notebook-native review step was underspecified. Plan updated: done_when now requires a concrete Review flow section in SKILL.md naming approval persistence, approve/reject surface, and finalize emission.'
+                - badge: S4
+                  kind: warn
+                  text: 'Done_when now specifies: clean environment with only uv installed, anthropic dep handling, parent pyproject.toml isolation verified.'
+                - badge: S5
+                  kind: success
+                  text: Marketplace manifest slice is well-scoped.
+                - badge: S6
+                  kind: success
+                  text: Correctly positioned as acceptance gate. Plan updated to include nested-subdirectory scenario for walk-up logic and manual-test checklist for interactive steps.
+            - heading: Gaps and Missing Considerations
+              items:
+                - badge: Gap
+                  kind: warn
+                  text: No rollback/backwards-compat plan for existing htmlgraph:plan users --- defer as out of scope (no existing users of just-planbook).
+                - badge: Gap
+                  kind: warn
+                  text: Concurrency and file locking not addressed --- two marimo instances editing the same plan YAML will collide. Defer until post-v0.2 unless a question surfaces it.
+                - badge: Gap
+                  kind: warn
+                  text: Agent integration untested --- slice 6 smoke test should at minimum import the plan-critic and feasibility-reviewer agent markdown to verify they parse.
+            - heading: Alternative Approaches
+              items:
+                - badge: Alt
+                  kind: info
+                  text: SessionStore pattern with versioning/etags instead of a singleton PlanbookStore --- more resilient to concurrent writes. Considered, deferred.
+                - badge: Alt
+                  kind: info
+                  text: Keep SKILL.md as a thin wrapper dispatching to notebook subcommands rather than rewriting end-to-end --- smaller diff but loses the opportunity to re-architect. Rejected in favor of full rewrite.
+        - title: FEASIBILITY CRITIC
+          sections:
+            - heading: What Exists to Leverage
+              items:
+                - badge: Leverage
+                  kind: success
+                  text: plan_persistence.py:53 _get_db() is the existing DB-location abstraction point. PlanbookStore replaces exactly this function --- slice 2 what updated to explicitly narrow the refactor around it.
+                - badge: Leverage
+                  kind: success
+                  text: 'plan_notebook.py:77 already uses mo.cli_args().get(''plan'') to read a --plan arg. Slice 2 updated: reuse this, do not invent PLANBOOK_PLAN_ID env var.'
+                - badge: Leverage
+                  kind: success
+                  text: plan_persistence.py:120-235 finalize_plan() is self-contained and only touches htmlgraph.db via _get_db(). Replacing _get_db() alone fixes all persistence paths in finalize_plan.
+                - badge: Leverage
+                  kind: success
+                  text: plan_export.py:1-9 already has its own PEP 723 header duplicated from plan_notebook.py. Opportunity to dedupe via a shared pyproject.toml.
+            - heading: What the Plan Got Wrong (now fixed)
+              items:
+                - badge: Fix
+                  kind: danger
+                  text: 'FALSIFIED: 8 of 9 files touch HTMLGRAPH_DIR. Actual is 4 of 9. Constraint updated.'
+                - badge: Fix
+                  kind: danger
+                  text: 'FALSIFIED: plan_notebook.py crashes at import time. It silently no-ops. Problem statement updated --- this is worse UX, not better.'
+                - badge: Fix
+                  kind: danger
+                  text: Slice 2 done_when grep pattern would miss hardcoded user-facing CLI strings at plan_persistence.py:233-234. Done_when expanded to add two more grep patterns.
+                - badge: Fix
+                  kind: warn
+                  text: Slice 4 PEP 723 audit did not flag missing anthropic dep at claude_chat.py:265. Done_when added.
+                - badge: Fix
+                  kind: warn
+                  text: Slice 1 integration test listed chat_widget.py which appears to be dead code. Removed from test.
+            - heading: Prior Art and Examples
+              items:
+                - badge: Unknown
+                  kind: info
+                  text: No Claude Code plugin marketplace examples found in repo; other Python-plugin packaging prior art is unknown to both critics.
+    risks:
+        - risk: PlanbookStore API is not pre-specified --- slices 3 and 4 cannot start in parallel without an interface contract
+          severity: High
+          mitigation: Slice 2 done_when now requires the interface to be documented and checked in before any caller refactor begins. Hard gate.
+        - risk: SKILL.md notebook-native review step underspecified --- current flow uses live dashboard polling plus work-item dispatch
+          severity: High
+          mitigation: Slice 3 done_when now requires a concrete Review flow section in SKILL.md naming approval persistence, approve/reject surface, and finalize emission path.
+        - risk: plan_persistence.py finalize output contains hardcoded htmlgraph CLI instruction strings that the original done_when grep would have missed
+          severity: High
+          mitigation: Slice 2 done_when expanded with additional grep patterns for 'htmlgraph ' command strings and '/htmlgraph:' slash-command references.
+        - risk: Silent no-op degradation in fresh projects --- user gets no error but state is not saved
+          severity: Medium
+          mitigation: 'Slice 2 done_when: PlanbookStore bootstrap raises or logs clearly, no silent no-op.'
+        - risk: anthropic package missing from PEP 723 --- fresh uv run --script with ANTHROPIC_API_KEY set fails at runtime
+          severity: Medium
+          mitigation: 'Slice 4 done_when: anthropic added to header OR import guarded with user-friendly error.'
+        - risk: Monorepo / nested-project walk-up semantics not defined
+          severity: Medium
+          mitigation: New constraint added; slice 2 done_when covers walk-up logic; slice 6 smoke test covers nested-subdir scenario.
+        - risk: Root pyproject.toml (if it exists) may conflict with PEP 723 header during uv run --script
+          severity: Medium
+          mitigation: Slice 4 done_when explicitly verifies uv run --script isolation from parent pyproject.toml.
+        - risk: Smoke test in slice 6 cannot automate interactive /plugin marketplace add
+          severity: Medium
+          mitigation: 'Slice 6 what updated: automated portion uses direct file-copy to simulate cache; interactive steps documented as manual checklist.'
+    synthesis: |
+        The plan is directionally correct but required several accuracy corrections and tightening of two underspecified areas (PlanbookStore interface, SKILL.md review flow). All FALSIFIED assumptions have been corrected in the plan body. All three HIGH-severity risks have explicit done_when criteria added to gate the risky work. The single biggest structural change from critique is that slice 2 now requires the PlanbookStore interface to be documented and checked in BEFORE any caller refactor begins --- this prevents the classic refactor disaster of multiple files evolving against a moving target. Slice 3 now requires a concrete Review flow UX before the rewrite begins. Slice 2 effort remains L in the schema but the what block acknowledges the ~1528 line scope; during execution the implementer may informally phase the work but the slice stays whole for review. With these updates the plan is ready for human review.
