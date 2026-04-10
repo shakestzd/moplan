@@ -19,69 +19,46 @@ def _():
     import marimo as mo
     from pathlib import Path
     import yaml
-    import sqlite3
     from plan_ui import (
         stat_card, effort_badge, risk_badge,
         render_plan_header, render_slice_cards,
         render_questions, render_chat_history_bubbles,
     )
+    from planbook_store import PlanbookStore
     from critique_renderer import render_critique
     from dagre_widget import DependencyGraphWidget
     return (
-        DependencyGraphWidget, Path, effort_badge,
+        DependencyGraphWidget, Path, PlanbookStore, effort_badge,
         mo, render_critique, render_plan_header, render_questions,
         render_slice_cards, render_chat_history_bubbles,
-        risk_badge, sqlite3, stat_card, yaml,
+        risk_badge, stat_card, yaml,
     )
 
 
 @app.cell
-def _(Path, mo, yaml):
-    import os as _os
-    # Plan path is always provided via CLI arg or PLAN_YAML_PATH env var.
-    _cli_plan = mo.cli_args().get("plan")
-    _env_plan = _os.environ.get("PLAN_YAML_PATH", "")
-    _selected = _cli_plan or _env_plan
-    mo.stop(not _selected, mo.md("**No plan specified.** Pass `--plan /path/to/plan.yaml`."))
+def _(Path, PlanbookStore, mo, yaml):
+    # Discover the planbook store for feedback lookups.
+    store = PlanbookStore.discover()
+
+    # Plan path: CLI arg (--plan) takes a full path or a bare plan-id.
+    _cli_plan = mo.cli_args().get("plan") or ""
+    _selected = ""
+    if _cli_plan:
+        _as_path = Path(_cli_plan)
+        _selected = str(_as_path) if _as_path.exists() else str(store.plan_path(_cli_plan))
+    mo.stop(not _selected, mo.md("**No plan specified.** Pass `--plan <id-or-path>`."))
     plan_path = Path(_selected)
     mo.stop(not plan_path.exists(), mo.md(f"File not found: `{plan_path}`"))
     plan = yaml.safe_load(plan_path.read_text())
     plan_id = plan["meta"]["id"]
-    return plan, plan_id, plan_path
+    return plan, plan_id, plan_path, store
 
 
 @app.cell
-def _(Path, plan_id, sqlite3):
-    import os as _os
-    # Load feedback from SQLite — same lookup as plan_notebook.
-    _env_hg = _os.environ.get("HTMLGRAPH_DIR", "")
-    if _env_hg and Path(_env_hg).exists():
-        _hg = Path(_env_hg)
-    else:
-        _cwd = Path.cwd()
-        _candidates = [
-            _cwd / ".htmlgraph",
-            _cwd.parent / ".htmlgraph",
-            _cwd.parent.parent / ".htmlgraph",
-        ]
-        _hg = next((p for p in _candidates if p.exists()), None)
-
-    saved_feedback = {}
-    _db_path = _hg / "htmlgraph.db" if _hg else None
-    if _db_path and _db_path.exists():
-        _conn = sqlite3.connect(str(_db_path))
-        _conn.row_factory = sqlite3.Row
-        _rows = _conn.execute(
-            "SELECT section, action, value, question_id FROM plan_feedback WHERE plan_id = ?",
-            (plan_id,),
-        ).fetchall()
-        for _r in _rows:
-            _key = f"{_r['section']}:{_r['action']}"
-            if _r["question_id"]:
-                _key += f":{_r['question_id']}"
-            saved_feedback[_key] = _r["value"]
-        _conn.close()
-    return saved_feedback,
+def _(plan_id, store):
+    # Load feedback (approvals, question answers, amendments) from the store.
+    saved_feedback = store.load_feedback(plan_id)
+    return (saved_feedback,)
 
 
 @app.cell
@@ -323,49 +300,9 @@ def _(mo, plan, saved_feedback, stat_card):
 
 
 @app.cell
-def _(mo, plan_id, render_chat_history_bubbles, saved_feedback, sqlite3):
+def _(mo, plan_id, render_chat_history_bubbles, store):
     # --- Section F — Plan Discussion (static bubbles) ---
-    _history = []
-    _chat_raw = saved_feedback.get("chat:messages")
-    if _chat_raw:
-        import json as _json2
-        try:
-            _history = _json2.loads(_chat_raw)
-        except (_json2.JSONDecodeError, TypeError):
-            _history = []
-
-    # Also try loading from ClaudeChatBackend's storage pattern if available.
-    if not _history:
-        import os as _os2
-        from pathlib import Path as _Path
-        _env_hg = _os2.environ.get("HTMLGRAPH_DIR", "")
-        if _env_hg and _Path(_env_hg).exists():
-            _hg2 = _Path(_env_hg)
-        else:
-            _cwd2 = _Path.cwd()
-            _candidates2 = [
-                _cwd2 / ".htmlgraph",
-                _cwd2.parent / ".htmlgraph",
-                _cwd2.parent.parent / ".htmlgraph",
-            ]
-            _hg2 = next((p for p in _candidates2 if p.exists()), None)
-        if _hg2:
-            _db2 = str(_hg2 / "htmlgraph.db")
-            try:
-                _conn2 = sqlite3.connect(_db2)
-                _conn2.row_factory = sqlite3.Row
-                _row = _conn2.execute(
-                    "SELECT value FROM plan_feedback "
-                    "WHERE plan_id = ? AND section = 'chat' AND action = 'messages' "
-                    "ORDER BY updated_at DESC LIMIT 1",
-                    (plan_id,),
-                ).fetchone()
-                _conn2.close()
-                if _row:
-                    import json as _json3
-                    _history = _json3.loads(_row["value"])
-            except Exception:
-                pass
+    _history = store.load_chat_messages(plan_id)
 
     if _history:
         _bubbles = render_chat_history_bubbles(_history, mo)

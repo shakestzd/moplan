@@ -3,32 +3,38 @@
 Requirements:
 - claude CLI must be on PATH (use `which claude` to verify, or install from https://claude.ai/download)
 - ANTHROPIC_API_KEY env var enables API fallback when claude CLI is unavailable
+- anthropic Python package is an optional dependency — only needed for the API
+  fallback; if missing, `send()` raises with a clear install hint
 
 Usage:
-    backend = ClaudeChatBackend(plan_context="...", db_path="/path/to/.htmlgraph/htmlgraph.db", plan_id="plan-abc123")
+    from planbook_store import PlanbookStore
+    store = PlanbookStore.discover()
+    backend = ClaudeChatBackend(plan_context="...", store=store, plan_id="plan-abc123")
     for chunk in backend.send("What are the main risks?"):
         print(chunk, end="", flush=True)
 """
 
 from __future__ import annotations
 
-import json
 import os
 import queue
 import shutil
 import subprocess
 import threading
 from collections.abc import Generator
-from typing import Optional
+from typing import Optional, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from planbook_store import PlanbookStore
 
 
 class ClaudeChatBackend:
     """Headless Claude chat backend using subprocess or Anthropic API fallback.
 
     Session persistence: sessions are named with the plan_id so they survive
-    notebook restarts. The subprocess cwd is set to the project root (parent of
-    HTMLGRAPH_DIR) so Claude Code binds the session to the real project, not the
-    temp dir where the notebook files are extracted.
+    notebook restarts. The subprocess cwd is set to the PlanbookStore's
+    project_dir (the parent of `.planbook/`) so Claude Code binds the session
+    to the real project, not the notebook directory.
 
     Prompt injection defense: plan_context is wrapped in <plan-context> XML tags
     and injected via --append-system-prompt, not the user message.
@@ -37,23 +43,21 @@ class ClaudeChatBackend:
     def __init__(
         self,
         plan_context: str,
-        db_path: Optional[str] = None,
+        store: Optional["PlanbookStore"] = None,
         plan_id: Optional[str] = None,
-        project_dir: Optional[str] = None,
     ) -> None:
         """
         Args:
             plan_context: Full plan YAML text + critique synthesis + approval state.
-            db_path: Path to htmlgraph.db for session persistence (optional).
-            plan_id: Plan ID for SQLite lookup and session naming (optional).
-            project_dir: Project root directory for claude subprocess cwd (optional).
-                         Derived from HTMLGRAPH_DIR parent. If not set, the subprocess
-                         inherits the current working directory (temp dir).
+            store: PlanbookStore instance used for session + history persistence
+                   and to resolve the project_dir for the claude subprocess cwd.
+                   If None, the backend still works but sessions/history don't
+                   persist across notebook restarts.
+            plan_id: Plan ID for store lookup and session naming (optional).
         """
         self.plan_context = plan_context
-        self.db_path = db_path
+        self.store = store
         self.plan_id = plan_id
-        self.project_dir = project_dir
         self.session_id: Optional[str] = None
         self._first_message = True
         self._load_session_id()
@@ -129,8 +133,8 @@ class ClaudeChatBackend:
             "Always explain the reasoning before or after the AMEND directive.\n\n"
             "When you emit AMEND directives, they are automatically parsed and saved to the project database. "
             "The user will see a confirmation for each amendment logged. Accepted amendments are applied to the "
-            "plan YAML when the user runs `htmlgraph plan rewrite-yaml`. You do not need to ask the user to "
-            "manually edit the YAML — the system handles it.\n\n"
+            "plan YAML when the user finalizes the plan from the notebook. You do not need to ask the "
+            "user to manually edit the YAML — the system handles it.\n\n"
             "<plan-context>\n"
             f"{self.plan_context}\n"
             "</plan-context>\n\n"
@@ -176,8 +180,8 @@ class ClaudeChatBackend:
     def _send_via_subprocess(self, message: str) -> Generator[str, None, None]:
         """Invoke claude CLI and stream text deltas.
 
-        The subprocess cwd is set to project_dir (the real project root) so
-        Claude Code binds the session to the project, not the temp notebook dir.
+        The subprocess cwd is set to store.project_dir (the real project root)
+        so Claude Code binds the session to the project, not the notebook dir.
         """
         cmd = self._build_cmd(message)
         self._first_message = False
@@ -187,8 +191,10 @@ class ClaudeChatBackend:
             text=True,
             bufsize=1,
         )
-        if self.project_dir and os.path.isdir(self.project_dir):
-            popen_kwargs["cwd"] = self.project_dir
+        if self.store is not None:
+            project_dir = str(self.store.project_dir)
+            if os.path.isdir(project_dir):
+                popen_kwargs["cwd"] = project_dir
         try:
             proc = subprocess.Popen(cmd, **popen_kwargs)
         except FileNotFoundError as exc:
@@ -284,139 +290,42 @@ class ClaudeChatBackend:
                 yield text
 
     # ------------------------------------------------------------------
-    # Session persistence
+    # Session + message persistence (delegated to PlanbookStore)
     # ------------------------------------------------------------------
-
-    def _db_conn(self):
-        """Return a sqlite3 connection if db_path is set and exists, else None."""
-        if not self.db_path or not os.path.exists(self.db_path):
-            return None
-        import sqlite3
-
-        return sqlite3.connect(self.db_path)
 
     def _load_session_id(self) -> None:
-        """Restore session_id from SQLite plan_feedback table."""
-        if not self.plan_id:
-            return
-        conn = self._db_conn()
-        if conn is None:
+        if self.store is None or not self.plan_id:
             return
         try:
-            row = conn.execute(
-                "SELECT value FROM plan_feedback "
-                "WHERE plan_id = ? AND section = 'chat' AND action = 'session_id'",
-                (self.plan_id,),
-            ).fetchone()
-            if row:
-                self.session_id = row[0]
+            self.session_id = self.store.load_chat_session_id(self.plan_id)
         except Exception:
-            pass
-        finally:
-            conn.close()
+            self.session_id = None
 
     def _save_session_id(self) -> None:
-        """Persist session_id to SQLite plan_feedback table."""
-        if not self.plan_id:
-            return
-        conn = self._db_conn()
-        if conn is None:
+        if self.store is None or not self.plan_id:
             return
         try:
-            value = self.session_id or ""
-            conn.execute(
-                """INSERT OR REPLACE INTO plan_feedback
-                       (plan_id, section, action, value, question_id, updated_at)
-                   VALUES (?, 'chat', 'session_id', ?, '', datetime('now'))""",
-                (self.plan_id, value),
-            )
-            conn.commit()
+            self.store.save_chat_session_id(self.plan_id, self.session_id)
         except Exception:
             pass
-        finally:
-            conn.close()
-
-    # ------------------------------------------------------------------
-    # Chat message history persistence
-    # ------------------------------------------------------------------
 
     def save_messages(self, messages: list) -> None:
-        """Accumulate chat messages in SQLite for history display on reload.
+        """Append-only merge of this turn's messages into stored history.
 
-        Loads existing history first and appends only new messages (those not
-        already in the stored list). This prevents overwriting earlier exchanges
-        when mo.ui.chat calls this with only the current turn's messages.
+        Delegates de-dupe to PlanbookStore.save_chat_messages.
         """
-        if not self.plan_id:
-            return
-        conn = self._db_conn()
-        if conn is None:
+        if self.store is None or not self.plan_id:
             return
         try:
-            import json as _json
-
-            # Load existing history.
-            existing = []
-            row = conn.execute(
-                "SELECT value FROM plan_feedback "
-                "WHERE plan_id = ? AND section = 'chat' AND action = 'messages'",
-                (self.plan_id,),
-            ).fetchone()
-            if row:
-                try:
-                    existing = _json.loads(row[0])
-                except (ValueError, TypeError):
-                    existing = []
-
-            # Normalize incoming messages.
-            incoming = [
-                {"role": getattr(m, "role", m.get("role", "user")),
-                 "content": str(getattr(m, "content", m.get("content", "")))}
-                for m in messages
-            ]
-
-            # Append only messages not already stored (compare role+content).
-            existing_set = {(m["role"], m["content"]) for m in existing}
-            for m in incoming:
-                if (m["role"], m["content"]) not in existing_set:
-                    existing.append(m)
-                    existing_set.add((m["role"], m["content"]))
-
-            serialized = _json.dumps(existing)
-            conn.execute(
-                """INSERT OR REPLACE INTO plan_feedback
-                       (plan_id, section, action, value, question_id, updated_at)
-                   VALUES (?, 'chat', 'messages', ?, '', datetime('now'))""",
-                (self.plan_id, serialized),
-            )
-            conn.commit()
+            self.store.save_chat_messages(self.plan_id, messages)
         except Exception:
             pass
-        finally:
-            conn.close()
 
     def load_messages(self) -> list[dict]:
-        """Load chat history from SQLite (authoritative source).
-
-        Returns list of {role, content} dicts accumulated across all sessions.
-        """
-        if not self.plan_id:
-            return []
-        conn = self._db_conn()
-        if conn is None:
+        """Load chat history from the planbook store."""
+        if self.store is None or not self.plan_id:
             return []
         try:
-            import json as _json
-
-            row = conn.execute(
-                "SELECT value FROM plan_feedback "
-                "WHERE plan_id = ? AND section = 'chat' AND action = 'messages'",
-                (self.plan_id,),
-            ).fetchone()
-            if row:
-                return _json.loads(row[0])
+            return self.store.load_chat_messages(self.plan_id)
         except Exception:
-            pass
-        finally:
-            conn.close()
-        return []
+            return []

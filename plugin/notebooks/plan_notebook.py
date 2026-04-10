@@ -19,82 +19,80 @@ def _():
     import marimo as mo
     from pathlib import Path
     import yaml
-    import sqlite3
     from plan_ui import (
         stat_card, status_badge, priority_badge, effort_badge,
         risk_badge, render_feedback_summary, STATUS_COLORS,
         render_slice_cards, render_questions, render_chat_history_bubbles,
     )
     from plan_persistence import persist_feedback, finalize_plan, persist_amendment, get_amendments, update_amendment_status
+    from planbook_store import PlanbookStore
     from amendment_parser import parse_amendments
     from critique_renderer import render_critique
     from dagre_widget import DependencyGraphWidget
     from claude_chat import ClaudeChatBackend
     return (
-        ClaudeChatBackend, DependencyGraphWidget, Path,
+        ClaudeChatBackend, DependencyGraphWidget, Path, PlanbookStore,
         STATUS_COLORS, effort_badge, finalize_plan, get_amendments, mo,
         parse_amendments, persist_amendment, persist_feedback,
         render_chat_history_bubbles, render_critique, render_feedback_summary,
-        render_questions, render_slice_cards, risk_badge, sqlite3,
+        render_questions, render_slice_cards, risk_badge,
         stat_card, status_badge, update_amendment_status, yaml,
     )
 
 
 @app.cell
-def _(Path, mo, yaml):
-    import os as _os
-    # Check env var first (set by `htmlgraph plan review` when running from embedded temp dir).
-    _env_hg = _os.environ.get("HTMLGRAPH_DIR", "")
-    if _env_hg and Path(_env_hg).exists():
-        htmlgraph_dir = Path(_env_hg)
-    else:
-        _cwd = Path.cwd()
-        _candidates = [
-            _cwd / ".htmlgraph",
-            _cwd.parent / ".htmlgraph",
-            _cwd.parent.parent / ".htmlgraph",
-        ]
-        htmlgraph_dir = next((p for p in _candidates if p.exists()), None)
+def _(Path, PlanbookStore, mo):
+    # Discover (or bootstrap) the planbook store for this project.
+    # Walks up from CWD until .planbook/ is found or a git root is reached,
+    # then bootstraps there with clear stderr logging (never silent no-op).
+    store = PlanbookStore.discover()
 
     # Scan for available YAML plans and build a dropdown.
-    _plans = {}
-    if htmlgraph_dir:
-        _plans_dir = htmlgraph_dir / "plans"
-        if _plans_dir.exists():
-            for _f in sorted(_plans_dir.glob("*.yaml")):
-                try:
-                    _p = yaml.safe_load(_f.read_text())
-                    _label = f"{_p['meta']['id']} — {_p['meta']['title']}"
-                    _plans[_label] = str(_f)
-                except Exception:
-                    pass
-    # Also include sample_plan.yaml if it exists locally.
+    _plans = dict(store.list_plans())
+    # Also include sample_plan.yaml if it exists locally (dev convenience).
     _sample = Path.cwd() / "sample_plan.yaml"
     if _sample.exists() and str(_sample) not in _plans.values():
         _plans["sample_plan.yaml — Sample"] = str(_sample)
 
-    # Check env var override from `plan review` command.
-    _env_path = mo.cli_args().get("plan") or _os.environ.get("PLAN_YAML_PATH", "")
+    # Plan selection: CLI arg (`--plan <id-or-path>`) takes precedence.
+    _cli_arg = mo.cli_args().get("plan") or ""
+    _preselected_path = ""
+    if _cli_arg:
+        # Accept either a full path or a bare plan-id.
+        _as_path = Path(_cli_arg)
+        if _as_path.exists():
+            _preselected_path = str(_as_path)
+        else:
+            _preselected_path = str(store.plan_path(_cli_arg))
 
     if len(_plans) > 0:
-        # Pre-select if env var or CLI arg matches a known plan path.
-        _default = None
-        if _env_path:
-            _default = next((k for k, v in _plans.items() if v == _env_path), None)
+        _default = next(
+            (k for k, v in _plans.items() if v == _preselected_path),
+            None,
+        )
         plan_yaml_input = mo.ui.dropdown(options=_plans, value=_default, label="Select Plan")
     else:
-        plan_yaml_input = mo.ui.text(value=_env_path or str(_sample), label="Plan YAML path", full_width=True)
+        plan_yaml_input = mo.ui.text(
+            value=_preselected_path or str(_sample),
+            label="Plan YAML path",
+            full_width=True,
+        )
     # Hide selector in export mode (CLI arg provides the plan path).
-    if not mo.cli_args().get("plan"):
+    if not _cli_arg:
         mo.output.replace(plan_yaml_input)
-    return htmlgraph_dir, plan_yaml_input
+    return plan_yaml_input, store
 
 
 @app.cell
-def _(Path, htmlgraph_dir, mo, plan_yaml_input, sqlite3, yaml):
-    # --- Load plan content from YAML + feedback from SQLite ---
+def _(Path, mo, plan_yaml_input, store, yaml):
+    # --- Load plan content from YAML + feedback from the planbook store ---
     _cli_plan = mo.cli_args().get("plan")
-    _selected = _cli_plan or plan_yaml_input.value or ""
+    _selected = ""
+    if _cli_plan:
+        _as_path = Path(_cli_plan)
+        _selected = str(_as_path) if _as_path.exists() else str(store.plan_path(_cli_plan))
+    if not _selected:
+        _selected = plan_yaml_input.value or ""
     mo.stop(not _selected, mo.md("**Select a plan from the dropdown above.**"))
     _path = Path(_selected)
     mo.stop(not _path.exists(), mo.md(f"File not found: `{_path}`"))
@@ -103,22 +101,8 @@ def _(Path, htmlgraph_dir, mo, plan_yaml_input, sqlite3, yaml):
     plan_path = _path
     plan_id = plan["meta"]["id"]
 
-    # Load existing feedback from SQLite (restores state across sessions).
-    saved_feedback = {}
-    _db_path = htmlgraph_dir / "htmlgraph.db" if htmlgraph_dir else None
-    if _db_path and _db_path.exists():
-        _conn = sqlite3.connect(str(_db_path))
-        _conn.row_factory = sqlite3.Row
-        _rows = _conn.execute(
-            "SELECT section, action, value, question_id FROM plan_feedback WHERE plan_id = ?",
-            (plan_id,),
-        ).fetchall()
-        for _r in _rows:
-            _key = f"{_r['section']}:{_r['action']}"
-            if _r["question_id"]:
-                _key += f":{_r['question_id']}"
-            saved_feedback[_key] = _r["value"]
-        _conn.close()
+    # Load existing feedback (restores approval state across sessions).
+    saved_feedback = store.load_feedback(plan_id)
     return plan, plan_id, plan_path, plan_yaml_text, saved_feedback
 
 
@@ -362,11 +346,13 @@ def _(amendment_decisions, get_amendments, plan_id, update_amendment_status):
 
 
 @app.cell
-def _(ClaudeChatBackend, htmlgraph_dir, mo, parse_amendments, persist_amendment, plan_id, plan_yaml_text, render_chat_history_bubbles):
+def _(ClaudeChatBackend, mo, parse_amendments, persist_amendment, plan_id, plan_yaml_text, render_chat_history_bubbles, store):
     # --- Chat sidebar (stays as mo.sidebar, not in accordion) ---
-    _db = str(htmlgraph_dir / "htmlgraph.db") if htmlgraph_dir else None
-    _project_dir = str(htmlgraph_dir.parent) if htmlgraph_dir else None
-    _backend = ClaudeChatBackend(plan_context=plan_yaml_text, db_path=_db, plan_id=plan_id, project_dir=_project_dir)
+    _backend = ClaudeChatBackend(
+        plan_context=plan_yaml_text,
+        store=store,
+        plan_id=plan_id,
+    )
     _history = _backend.load_messages()
 
     _available, _avail_msg = ClaudeChatBackend.is_available()
@@ -410,7 +396,10 @@ def _(ClaudeChatBackend, htmlgraph_dir, mo, parse_amendments, persist_amendment,
                 _confirm = "\n\n---\n"
                 for _a in _amends:
                     _confirm += f"✅ **Amendment logged:** slice-{_a['slice_num']} {_a['operation']} {_a['field']}\n"
-                _confirm += "\n*Run `htmlgraph plan rewrite-yaml` to apply accepted amendments.*"
+                _confirm += (
+                    "\n*Finalize the plan to apply accepted amendments to the "
+                    "YAML file.*"
+                )
                 yield _confirm
 
         if not _available and _has_fallback:

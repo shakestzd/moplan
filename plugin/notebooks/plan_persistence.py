@@ -1,15 +1,27 @@
 """Persistence helpers for CRISPI plan notebooks.
 
-Handles SQLite feedback storage, amendment tracking, and plan finalization.
+Thin, stateless wrappers over PlanbookStore. They exist so existing notebook
+cells can keep importing module-level functions without knowing about the
+store object. Every call re-discovers the store — cheap, and the store is
+the single source of truth for the current .planbook/ location.
+
+Handles plan feedback storage, amendment tracking, and plan finalization
+(including the marimo HTML export of the archived plan).
 """
 
 from __future__ import annotations
 
-import json
 import os
 import subprocess
 from pathlib import Path
 from typing import Any
+
+from planbook_store import PlanbookStore
+
+
+def _store() -> PlanbookStore:
+    """Discover (or bootstrap) the PlanbookStore for the current CWD."""
+    return PlanbookStore.discover()
 
 
 def persist_feedback(
@@ -20,101 +32,22 @@ def persist_feedback(
     question_id: str = "",
 ) -> None:
     """Write a single feedback entry to plan_feedback table."""
-    import os
-    import sqlite3
-
-    env_hg = os.environ.get("HTMLGRAPH_DIR", "")
-    if env_hg and Path(env_hg).exists():
-        hg = Path(env_hg)
-    else:
-        cwd = Path.cwd()
-        candidates = [
-            cwd / ".htmlgraph",
-            cwd.parent / ".htmlgraph",
-            cwd.parent.parent / ".htmlgraph",
-        ]
-        hg = next((p for p in candidates if p.exists()), None)
-    if not hg:
-        return
-    db = hg / "htmlgraph.db"
-    if not db.exists():
-        return
-    conn = sqlite3.connect(str(db))
-    conn.execute(
-        """INSERT OR REPLACE INTO plan_feedback
-           (plan_id, section, action, value, question_id, updated_at)
-           VALUES (?, ?, ?, ?, ?, datetime('now'))""",
-        (plan_id, section, action, str(value), question_id),
-    )
-    conn.commit()
-    conn.close()
-
-
-def _get_db():
-    """Return (sqlite3, db_path) or (None, None) if DB not found."""
-    import os
-    import sqlite3
-
-    env_hg = os.environ.get("HTMLGRAPH_DIR", "")
-    if env_hg and Path(env_hg).exists():
-        hg = Path(env_hg)
-    else:
-        cwd = Path.cwd()
-        candidates = [
-            cwd / ".htmlgraph",
-            cwd.parent / ".htmlgraph",
-            cwd.parent.parent / ".htmlgraph",
-        ]
-        hg = next((p for p in candidates if p.exists()), None)
-    if not hg:
-        return None, None
-    db = hg / "htmlgraph.db"
-    if not db.exists():
-        return None, None
-    return sqlite3, str(db)
+    _store().persist_feedback(plan_id, section, action, value, question_id)
 
 
 def persist_amendment(plan_id: str, amendment: dict, amendment_id: str) -> None:
     """Store a proposed amendment from chat."""
-    persist_feedback(plan_id, "amendment", "proposed", json.dumps(amendment), question_id=amendment_id)
+    _store().persist_amendment(plan_id, amendment, amendment_id)
 
 
 def get_amendments(plan_id: str) -> list[dict]:
     """Retrieve all amendments for a plan with their current status."""
-    sqlite3_mod, db_path = _get_db()
-    if sqlite3_mod is None:
-        return []
-    conn = sqlite3_mod.connect(db_path)
-    conn.row_factory = sqlite3_mod.Row
-    rows = conn.execute(
-        "SELECT action, value, question_id FROM plan_feedback "
-        "WHERE plan_id = ? AND section = 'amendment' ORDER BY created_at ASC",
-        (plan_id,),
-    ).fetchall()
-    conn.close()
-    results = []
-    for r in rows:
-        try:
-            val = json.loads(r["value"])
-        except (json.JSONDecodeError, TypeError):
-            val = {}
-        results.append({"id": r["question_id"], "action": r["action"], "value": val})
-    return results
+    return _store().get_amendments(plan_id)
 
 
 def update_amendment_status(plan_id: str, amendment_id: str, new_action: str) -> None:
     """Change an amendment's status (proposed -> accepted/rejected)."""
-    sqlite3_mod, db_path = _get_db()
-    if sqlite3_mod is None:
-        return
-    conn = sqlite3_mod.connect(db_path)
-    conn.execute(
-        "UPDATE plan_feedback SET action = ?, updated_at = datetime('now') "
-        "WHERE plan_id = ? AND section = 'amendment' AND question_id = ?",
-        (new_action, plan_id, amendment_id),
-    )
-    conn.commit()
-    conn.close()
+    _store().update_amendment_status(plan_id, amendment_id, new_action)
 
 
 def finalize_plan(
@@ -152,7 +85,10 @@ def finalize_plan(
         # Find the matching slice.
         slice_obj = None
         for s in updated.get("slices", []):
-            if s.get("id") == slice_num or (isinstance(slice_num, int) and updated["slices"].index(s) == slice_num):
+            if s.get("id") == slice_num or (
+                isinstance(slice_num, int)
+                and updated["slices"].index(s) == slice_num
+            ):
                 slice_obj = s
                 break
         if slice_obj is None:
@@ -160,7 +96,6 @@ def finalize_plan(
 
         # Apply the amendment based on operation type.
         if operation == "add":
-            # Append to list fields.
             if field not in slice_obj:
                 slice_obj[field] = []
             if isinstance(slice_obj[field], list):
@@ -169,11 +104,13 @@ def finalize_plan(
                 else:
                     slice_obj[field].append(content)
         elif operation == "set":
-            # Replace scalar fields.
             slice_obj[field] = content
         elif operation == "remove":
-            # Remove from list fields.
-            if field in slice_obj and isinstance(slice_obj[field], list) and isinstance(content, list):
+            if (
+                field in slice_obj
+                and isinstance(slice_obj[field], list)
+                and isinstance(content, list)
+            ):
                 slice_obj[field] = [x for x in slice_obj[field] if x not in content]
 
         update_amendment_status(plan_id, amendment_id, "applied")
@@ -191,7 +128,9 @@ def finalize_plan(
         f"- {q['text']}: **{q.get('answer', 'pending')}**"
         for q in updated.get("questions", [])
     )
-    amendments_note = f"\n- {applied_count} amendments applied" if applied_count > 0 else ""
+    amendments_note = (
+        f"\n- {applied_count} amendments applied" if applied_count > 0 else ""
+    )
 
     # Export static HTML archive.
     export_path = plan_path.parent / f"{plan_id}.html"
@@ -229,7 +168,7 @@ def finalize_plan(
         f"**Decisions:**\n{decision_lines}{amendments_note}\n\n"
         f"Saved to `{plan_path}` with status: **finalized**"
         f"{export_result}\n\n"
-        f"> **Next steps:**\n>\n"
-        f"> 1. `htmlgraph plan finalize-yaml {plan_id}` — create track and features from approved slices\n>\n"
-        f"> 2. `/htmlgraph:execute` — dispatch agents to implement features"
+        f"> **Next steps:** the plan YAML is the deliverable — hand it off to\n"
+        f"> your implementation workflow, or re-open this notebook later with\n"
+        f"> `/plan {plan_id}` to review the archived state."
     )
