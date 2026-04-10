@@ -1,57 +1,41 @@
 ---
-name: htmlgraph:plan
-description: Plan development work with interactive dashboard review before any code is written. Generates a YAML plan, populates slices and questions, runs dual-agent critique, opens dashboard for human review (approvals persist to SQLite), then reads finalized decisions to dispatch tasks. Use when asked to plan, create a development plan, or build a feature with design clarity first.
+name: planbook:plan
+description: Plan development work with a local-first interactive marimo notebook. Generates a YAML plan, populates slices and questions, runs dual-agent critique, opens the notebook for human review (approvals persist to .planbook/planbook.db), and finalizes the plan YAML as the deliverable. Use when asked to plan, create a development plan, or build a feature with design clarity first.
 ---
 
-# HtmlGraph Plan
+# Planbook: CRISPI Plan Skill
 
-Use this skill when asked to plan development work, create a parallel execution plan, organize tasks for multi-agent execution, or build a feature with human review before implementation.
+Use this skill when asked to plan development work, organize tasks, build a feature with human review before implementation, or structure a design before writing code.
 
-**Trigger keywords:** create plan, development plan, parallel plan, plan tasks, parallelize work, organize work, task breakdown, crispi, interactive plan, plan with review, design and build, plan this feature, review before building, generate plan, scaffold plan
+**Trigger keywords:** create plan, development plan, plan tasks, organize work, task breakdown, crispi, interactive plan, plan with review, design and build, plan this feature, review before building, generate plan, scaffold plan
 
 ---
 
 ## What This Skill Does
 
-Generates a structured YAML plan, populates it with vertical slices, design questions with recommendations, and dual-agent critique. Opens the dashboard for interactive human review — approvals persist to SQLite on every click. After finalization, reads approved slices and design decisions to dispatch tasks via `/htmlgraph:execute`.
+Generates a structured YAML plan, populates it with vertical slices, design questions with recommendations, and dual-agent critique. Opens the marimo notebook for interactive human review — approvals persist into `.planbook/planbook.db` on every click. On finalize, the YAML is rewritten with the approved state and handed back to the user as the deliverable. **No work-tracking CLI is invoked.** The YAML file is the output.
 
-**Architecture:**
-- **YAML** = plan content (agent-written, read by dashboard)
-- **SQLite `plan_feedback`** = human approvals (persisted on every interaction)
-- **Dashboard** = interactive review UI (reads both, writes approvals to SQLite)
-- **Static HTML** = archival export (on finalize)
+**Architecture (planbook-native, no external tools required):**
 
----
+| Artifact | Location | Written by | Read by |
+| --- | --- | --- | --- |
+| Plan content | `.planbook/plans/plan-<id>.yaml` | the plan agent (Step 2) | the notebook + critique agents + humans |
+| Approval state | `.planbook/planbook.db` (SQLite) | the notebook (on every click) | the notebook (on reload) + finalize flow |
+| Static archive | `.planbook/plans/plan-<id>.html` | `marimo export html` (Step 6) | humans, PR reviewers |
 
-## Step 0: Work Item Attribution (MANDATORY)
-
-Before anything else:
-
-1. Check: `htmlgraph status` — is there an active feature/track for this work?
-2. If yes: `htmlgraph feature start <id>`
-3. If no: `htmlgraph feature create "<title>" --track <trk-id>` then `htmlgraph feature start <id>`
-
-Plans without attribution produce untracked work.
+The `.planbook/` directory is bootstrapped automatically by `PlanbookStore` (plugin/notebooks/planbook_store.py) the first time `/plan` runs. It walks up from CWD until it finds an existing `.planbook/` or a git root, and creates the store at the git root. This behaviour is logged clearly to stderr — it never silently no-ops.
 
 ---
 
-## Step 1b: Check for Existing Plan from Plan Mode
+## Step 0: Figure out what you are planning
 
-If the user just exited Claude Code's plan mode, the `ExitPlanMode` hook may have already created a skeleton YAML:
+Before launching the notebook, spend a few minutes with the user clarifying:
 
-```bash
-# Check for recently-created plan YAMLs (within last 5 minutes)
-find .htmlgraph/plans/ -name "plan-*.yaml" -mmin -5 2>/dev/null
-```
+- What is being built or changed?
+- Why now? What does "done" look like?
+- Is this a greenfield plan, or are you planning changes to existing code?
 
-If a recent YAML exists:
-1. Read the skeleton YAML — it will have slices with `what` partially populated but `why`, `done_when`, `tests`, `files` mostly empty. The slices may not map to proper delivery slices.
-2. **Do NOT create a new plan** — use this plan ID as the base
-3. Also locate the original `.md` plan file (same directory, most recent `.md` file)
-4. Proceed to Step 1 (research) as normal — the research output will inform the enrichment
-5. In Step 2, **launch enrichment agents instead of writing YAML from scratch** (see Step 2 below)
-
-If no recent YAML exists, proceed to Step 1 (research) and Step 2 as normal.
+If the request is vague, ask clarifying questions first. A vague plan is worse than no plan.
 
 ---
 
@@ -63,8 +47,9 @@ Spawn research agents in a single message — do not proceed until both complete
 Agent(description="Understand current codebase state", subagent_type="htmlgraph:researcher",
       prompt="Investigate [area]. Answer: current state, key files, existing patterns, constraints.")
 
-Agent(description="Check for prior work", subagent_type="Explore",
-      prompt="Search .htmlgraph/ for any features or spikes related to [area]. Report feature IDs and status.")
+Agent(description="Check for prior plans", subagent_type="Explore",
+      prompt="Search .planbook/plans/ for any existing plan YAMLs related to [area]. Read each
+      one and report: plan ID, title, status (draft/review/finalized), and a one-line summary.")
 ```
 
 Research must answer:
@@ -79,80 +64,28 @@ Research must answer:
 
 ---
 
-## Step 2: Generate Plan YAML
+## Step 2: Generate the plan YAML
 
-### Path A: Enriching a skeleton from plan mode (Step 1b found a YAML)
+Generate an `8-hex` plan id (e.g. `9ae3f59b`) and write the plan directly to:
 
-The hook-generated skeleton has structural issues: headings may not map to delivery slices, mandatory fields are empty, and the design section is sparse. **This requires agent reasoning, not just a CLI command.**
+    .planbook/plans/plan-<id>.yaml
 
-Launch parallel enrichment agents — each reads the skeleton YAML + original `.md` + research output, and produces one section of the complete CRISPI YAML:
+If `.planbook/` does not yet exist, `PlanbookStore.discover()` will bootstrap it the first time the notebook runs — but the agent can also create the directory up-front with `mkdir -p .planbook/plans`.
 
-```
-Agent(description="Enrich design section", subagent_type="htmlgraph:sonnet-coder",
-      prompt="Read the skeleton YAML at .htmlgraph/plans/<plan-id>.yaml and the original
-      plan at .htmlgraph/plans/<name>.md. Also use these research findings: [paste findings].
-      
-      Populate the design section:
-      - design.problem: evidence-based description from the markdown's context/background
-      - design.goals: measurable outcomes extracted from the plan's objectives
-      - design.constraints: real limitations from research findings
-      
-      Write ONLY the design section as YAML to /tmp/design-section.yaml")
-
-Agent(description="Restructure slices", subagent_type="htmlgraph:sonnet-coder",
-      prompt="Read the skeleton YAML at .htmlgraph/plans/<plan-id>.yaml and the original
-      plan at .htmlgraph/plans/<name>.md. Also use these research findings: [paste findings].
-      
-      The skeleton slices may be document sections (Context, Testing, Files Changed),
-      not delivery slices. Restructure them into proper vertical slices:
-      - Each slice = one end-to-end deliverable, not a horizontal layer
-      - Populate ALL mandatory fields: what, why, files, done_when, tests, effort, risk
-      - Set real dependency order in deps
-      - Use feat-<8hex> IDs
-      - Collapse structural sections into slice metadata (testing → done_when, files → files)
-      
-      Write ONLY the slices section as YAML to /tmp/slices-section.yaml")
-
-Agent(description="Generate design questions", subagent_type="htmlgraph:haiku-coder",
-      prompt="Read the skeleton YAML at .htmlgraph/plans/<plan-id>.yaml and the original
-      plan at .htmlgraph/plans/<name>.md. Also use these research findings: [paste findings].
-      
-      Identify 2-5 open design questions where the plan has implicit choices.
-      Each question needs: text, description (context + tradeoffs), recommended option,
-      and 2+ options with descriptive labels.
-      
-      Write ONLY the questions section as YAML to /tmp/questions-section.yaml")
-```
-
-After all agents return, the orchestrator assembles the complete YAML from the three sections, preserving the existing `meta` from the skeleton. Write the assembled plan via:
-```bash
-htmlgraph plan rewrite-yaml <plan-id> --file /tmp/assembled-plan.yaml
-```
-
-### Path B: Creating a new plan from scratch (no skeleton)
-
-Generate the plan ID:
-```bash
-htmlgraph plan create "<title>" --description "<description>"
-```
-Note the returned plan ID. Then create the YAML file at `.htmlgraph/plans/<plan-id>.yaml`.
-
-The orchestrator constructs the full YAML structure and writes it directly, or launches the same parallel agents as Path A but without a skeleton to start from (agents use research findings only).
-
-### YAML Schema
+### YAML schema
 
 Every plan YAML MUST follow this exact structure:
 
 ```yaml
 meta:
-  id: plan-<hex8>          # from plan create
-  track_id: <trk-id>       # if retroactive, empty if plan-first
+  id: plan-<hex8>
+  track_id: ""              # optional — freeform identifier, not tied to any CLI
   title: "<plan title>"
   description: >
     One paragraph describing what this plan designs and why.
   created_at: "YYYY-MM-DD"
   status: draft             # draft | review | finalized
-  created_by: claude-opus   # agent that generated it
+  created_by: claude-opus
 
 design:
   problem: >
@@ -168,7 +101,7 @@ design:
   comment: ""
 
 slices:
-  - id: feat-<hex8>         # existing feature ID or generated
+  - id: feat-<hex8>
     num: 1
     title: "<slice title>"
     what: >
@@ -178,8 +111,8 @@ slices:
       Why this slice exists. What problem does it solve? What breaks
       without it? Link to the design goals.
     files:
-      - path/to/file1.go
-      - path/to/file2.go
+      - path/to/file1.py
+      - path/to/file2.py
     deps: []                 # slice numbers this depends on, e.g. [1, 3]
     done_when:
       - "Acceptance criterion 1 — testable, concrete"
@@ -199,33 +132,32 @@ questions:
     description: >
       Context paragraph explaining WHY this question matters, what
       tradeoffs are involved, and what evidence exists for each option.
-      The reviewer needs this to make an informed decision.
-    recommended: <option-key>  # agent's best judgment
+    recommended: <option-key>
     options:
       - key: option-a
-        label: "A: Short name — Full description of what this option means and its implications"
+        label: "A: Short name — Full description and implications"
       - key: option-b
-        label: "B: Short name — Full description of what this option means and its implications"
-    answer: null               # null = unanswered, set by human
+        label: "B: Short name — Full description and implications"
+    answer: null
 
-critique: null                 # null = not yet run, populated by Step 4
+critique: null
 ```
 
-### Quality Requirements for Each Section
+### Quality requirements
 
 **Slices — ALL fields are MANDATORY:**
 - `what`: Specific enough that an agent can implement it without asking questions
 - `why`: Links to a design goal or explains the business need
-- `files`: At least one file path (check codebase if unsure)
+- `files`: At least one file path
 - `done_when`: At least two concrete, testable acceptance criteria
 - `tests`: At least one unit test and one integration/regression test
 - `effort`: S (<50 lines), M (50-200 lines), L (>200 lines)
 - `risk`: Low (pure addition), Med (modifies existing), High (changes hot path or shared interfaces)
 
 **Questions — ALL fields are MANDATORY:**
-- `description`: At least 2 sentences explaining context and tradeoffs
+- `description`: At least 2 sentences on context and tradeoffs
 - `recommended`: Agent MUST pick a default — the human overrides only where they disagree
-- `options`: At least 2 options, each with a descriptive label (not just a key)
+- `options`: At least 2 options, each with a descriptive label
 
 **Design — ALL subsections are MANDATORY:**
 - `problem`: Evidence-based description of current state
@@ -234,21 +166,30 @@ critique: null                 # null = not yet run, populated by Step 4
 
 ---
 
-## Step 3: Validate Plan Structure
+## Step 3: Validate the YAML structure
 
-Before proceeding, validate the YAML:
+Before launching the notebook, validate the YAML programmatically:
 
-1. All required fields present on every slice
-2. All questions have description + recommended
-3. Design has problem + goals + constraints
-4. Slice deps reference valid slice numbers
-5. Effort and risk values are valid (S/M/L, Low/Med/High)
-6. No duplicate slice numbers or question IDs
+```python
+import yaml
+plan = yaml.safe_load(open(".planbook/plans/plan-<id>.yaml").read())
 
-```bash
-htmlgraph plan validate-yaml <plan-id>
-
+assert plan["meta"]["id"].startswith("plan-")
+assert plan["meta"]["status"] in ("draft", "review", "finalized")
+assert plan.get("design", {}).get("problem")
+assert plan.get("design", {}).get("goals")
+assert plan.get("design", {}).get("constraints")
+for s in plan.get("slices", []):
+    for field in ("what", "why", "files", "done_when", "tests", "effort", "risk"):
+        assert s.get(field), f"slice {s['num']} missing {field}"
+for q in plan.get("questions", []):
+    assert q.get("description")
+    assert q.get("recommended")
+    assert len(q.get("options", [])) >= 2
+print("plan structurally valid")
 ```
+
+Fix any assertion failure before moving on.
 
 ---
 
@@ -256,46 +197,28 @@ htmlgraph plan validate-yaml <plan-id>
 
 **Trigger:** Always run critique for plans with >= 3 slices. Skip for trivial plans.
 
-Dispatch two critique agents in parallel. Each reads the plan YAML and produces structured findings.
+Dispatch two critique agents in parallel. Each reads the plan YAML at `.planbook/plans/plan-<id>.yaml` and produces structured findings. The agents themselves are defined in this plugin at `plugin/agents/plan-critic.md` and `plugin/agents/feasibility-reviewer.md`.
 
 ```
-Agent(description="Design critique", subagent_type="htmlgraph:haiku-coder",
-      prompt="Read [plan.yaml]. Produce structured critique. [See prompt template below]")
+Agent(description="Design critique", subagent_type="plan-critic",
+      prompt="Read .planbook/plans/plan-<id>.yaml. Produce structured critique per the
+      template in your system prompt.")
 
-Agent(description="Feasibility critique", subagent_type="htmlgraph:sonnet-coder",
-      prompt="Read [plan.yaml]. Verify feasibility. [See prompt template below]")
+Agent(description="Feasibility critique", subagent_type="feasibility-reviewer",
+      prompt="Read .planbook/plans/plan-<id>.yaml. Verify claims against the actual
+      codebase and produce structured critique per the template in your system prompt.")
 ```
 
-### What Critique Agents Must Do
+### What critique agents produce
 
-**For ALL plan types:**
-- **Identify gaps** — what does the plan not address? What's missing?
-- **Challenge assumptions** — what might be wrong? What is the plan taking for granted?
-- **Suggest prior art** — what existing solutions, patterns, libraries, or examples are relevant?
-- **Assess risks** — what could go wrong? What's the worst case? What's the blast radius?
-- **Propose alternatives** — is there a simpler or different approach the plan missed?
-
-**For plans involving existing code, also:**
-- Verify claims against actual code (cite file:line numbers)
-- Check if proposed changes conflict with existing patterns
-- Identify functions/utilities that already exist and can be leveraged
-
-**For greenfield or new ideas, also:**
-- Question user/market assumptions — is there evidence of demand?
-- Identify MVP scope vs full scope — what can be cut?
-- Find real-world examples of similar systems — what can we learn from them?
-- Flag "unknown unknowns" — what will we only discover by building?
-
-### Critique Output Format
-
-Each critique agent produces text in this format:
+Each agent emits text in this shape (parsed by the orchestrator into the plan YAML):
 
 ```
 ASSUMPTIONS:
 A1: [VERIFIED|PLAUSIBLE|UNVERIFIED|QUESTIONABLE|FALSIFIED] text | evidence
 
 SLICE_ASSESSMENTS:
-S1: [assessment with specific concerns]
+S1: assessment with specific concerns
 
 RISKS:
 R1: risk description | severity: Low/Medium/High | mitigation
@@ -307,228 +230,161 @@ ALTERNATIVES:
 - Different approaches worth considering
 
 PRIOR_ART:
-- Relevant existing solutions or patterns
+- Relevant existing solutions or patterns (feasibility critic only)
 ```
 
-### Writing Critique to YAML
+### Writing critique into the YAML
 
-The orchestrator parses both agents' output and writes the `critique` section:
-
-```yaml
-critique:
-  reviewed_at: "YYYY-MM-DD"
-  reviewers:
-    - "Haiku (design review)"
-    - "Sonnet (feasibility)"
-  assumptions:
-    - id: A1
-      status: verified       # verified|plausible|unverified|questionable|falsified
-      text: "The assumption being tested"
-      evidence: "file:line or reasoning"
-  critics:
-    - title: "DESIGN CRITIC"
-      sections:
-        - heading: "Slice Assessment"
-          items:
-            - badge: "S1"
-              kind: success   # success|warn|danger|info
-              text: "Assessment text"
-        - heading: "Gaps & Missing Considerations"
-          items:
-            - badge: "Gap"
-              kind: warn
-              text: "What the plan doesn't address"
-        - heading: "Alternative Approaches"
-          items:
-            - badge: "Alt"
-              kind: info
-              text: "A different approach worth considering"
-    - title: "FEASIBILITY CRITIC"
-      sections:
-        - heading: "What Exists to Leverage"
-          items: [...]
-        - heading: "What the Plan Gets Wrong"
-          items: [...]
-        - heading: "Prior Art & Examples"
-          items: [...]
-  risks:
-    - risk: "Risk description"
-      severity: High          # High|Medium|Low
-      mitigation: "How to mitigate"
-  synthesis: >
-    Summary of key findings. What must change before the plan is approved?
-    Numbered action items.
-```
+The orchestrator parses both outputs and merges them into the `critique` section of the same YAML file, then re-validates. Use PyYAML's `dump` with `sort_keys=False` to preserve order.
 
 ---
 
-## Step 4b: Address Critique Findings (MANDATORY before review)
+## Step 4b: Address critique findings (MANDATORY before review)
 
-After critique agents return, the orchestrator MUST update the plan to address findings before launching review. The human should review the critique-informed version, not the stale original.
+For each `FALSIFIED` assumption or `HIGH` severity risk, update the plan in place before handing it to the human:
 
-**For each FALSIFIED assumption:**
-- Update the affected slice's `what` and `done_when` to address the falsification
-- Add the corrected understanding to `design.constraints` if it affects the whole plan
+- Update affected slice `what` / `done_when` to incorporate the falsification or mitigation
+- Add new constraints to `design.constraints` when the finding affects the whole plan
+- Add new questions when the critic surfaces a choice the plan didn't articulate
 
-**For each HIGH severity risk:**
-- Add the mitigation as a `done_when` criterion on the affected slice
-- If no slice owns the risk, add it to design constraints
+Re-write the YAML. Commit the revision (`git add .planbook/plans/plan-<id>.yaml && git commit`) so the human reviews the critique-informed version, not the stale original.
 
-**For each missing consideration identified by critics:**
-- Add as a new question (if it's a design choice) or a new constraint (if it's a fact)
-
-**Process:**
-1. Parse both critique outputs for FALSIFIED/HIGH items
-2. Read the current plan YAML
-3. Modify the affected sections in memory
-4. Write to temp file
-5. Run: `htmlgraph plan rewrite-yaml <plan-id> --file /tmp/revised.yaml`
-6. Git auto-commits the revision with message: `plan(<id>): address critique findings`
-7. Proceed to Step 5 (review) with the updated plan
-
-**Skip Step 4b only if:** all assumptions are verified/plausible AND no HIGH severity risks exist.
+**Skip Step 4b only if** all assumptions are verified/plausible AND no HIGH-severity risks exist.
 
 ---
 
-## Step 5: Open for Human Review (PAUSE HERE)
+## Step 5: Open the marimo notebook for human review (PAUSE HERE)
 
-Direct the human to review the plan in the dashboard:
+Launch the plan review notebook:
 
 ```bash
-htmlgraph serve
+cd ${CLAUDE_PLUGIN_ROOT}/notebooks && uv run --script plan_notebook.py -- --plan plan-<id>
 ```
+
+This is exactly what `/plan plan-<id>` does — the slash command and skill use the same invocation. `uv run --script` reads the PEP 723 header inside `plan_notebook.py` and installs marimo, pyyaml, anywidget, traitlets, and anthropic into an isolated environment on first run.
 
 Tell the human:
 
 ```
-Plan ready for review in the dashboard:
+Plan ready for review. I'll launch the notebook now.
 
-  htmlgraph serve
-  Open http://localhost:8080/#plans and click the plan.
+In the marimo interface you will see:
+  1. Design Discussion — problem, goals, constraints. Approve or comment.
+  2. Slice Cards — one per slice. Click to expand; approve each one.
+  3. Open Questions — pick an option per question (defaults highlighted).
+  4. AI Critique — read the findings. Optionally chat with Claude in the
+     sidebar to propose amendments; accepted amendments are applied on
+     finalize.
+  5. Feedback Summary — progress bar showing completion.
+  6. Finalize — click when all sections are approved.
 
-Please:
-1. Read the Design Discussion — Problem, Goals, Constraints
-2. Review each Slice — approve or leave unchecked
-3. Answer the Open Questions — defaults are recommended, override where you disagree
-4. Read the AI Critique — note any risks or gaps
-5. Check the Feedback Summary — progress bar shows completion
-6. Click Finalize when all sections are approved
+Every click persists to .planbook/planbook.db so you can close and
+reopen the notebook without losing progress.
 
-Your approvals persist automatically — you can close and reopen without losing progress.
-
-I will wait until you finalize the plan before writing any code.
+I will wait until you finalize before moving on.
 ```
 
 **STOP. Do not proceed until the human finalizes the plan.**
 
-### Monitoring Review Progress
+---
 
-Poll SQLite to check if the human has finalized:
+## Step 5b: Review flow — how approvals persist
 
-```bash
-# Check approval progress
-sqlite3 .htmlgraph/htmlgraph.db \
-  "SELECT section, value FROM plan_feedback WHERE plan_id='<plan-id>' AND action='approve'"
+This is the contract between the notebook surface and the PlanbookStore. It exists so the agent running this skill knows exactly what the notebook is doing on the human's behalf — no notebook-native hand-waving.
 
-# Check if all slices approved
-sqlite3 .htmlgraph/htmlgraph.db \
-  "SELECT COUNT(*) as approved FROM plan_feedback WHERE plan_id='<plan-id>' AND action='approve' AND value='True'"
+**Store discovery.** On startup, the notebook calls `PlanbookStore.discover()` which walks up from CWD until it finds `.planbook/` or a git root. If neither is found, it bootstraps `.planbook/` at the git root (or CWD if not a git repo) and logs the action to stderr. The store exposes `store.root`, `store.db_path`, `store.plans_dir`, and `store.project_dir` (the parent of `.planbook/`).
 
-# Check question answers
-sqlite3 .htmlgraph/htmlgraph.db \
-  "SELECT question_id, value FROM plan_feedback WHERE plan_id='<plan-id>' AND action='answer'"
-```
+**Plan selection.** The notebook reads `mo.cli_args().get("plan")`. The value may be either a bare plan id (`plan-9ae3f59b`) or a full path. If empty, the notebook shows `store.list_plans()` as a dropdown. There is no `PLANBOOK_PLAN_ID` environment variable — the CLI arg is the single source of truth.
+
+**Approve/reject for slices and design.** Each click writes a row via `store.persist_feedback(plan_id, section, action, value)`. Concretely:
+- Approving the design section: `section="design"`, `action="approve"`, `value="true"`
+- Approving slice `feat-abc`: `section="slice"`, `action="approve"`, `value="true"`, `question_id="feat-abc"`
+- Leaving a comment: `section="design"` or `section="slice"`, `action="comment"`, `value=<text>`
+
+**Answering questions.** `section="question"`, `action="answer"`, `value=<option-key>`, `question_id=<q-id>`. The recommended option is pre-selected; the human overrides only where they disagree.
+
+**Amendments from chat.** The chat sidebar streams Claude via `ClaudeChatBackend(plan_context=..., store=store, plan_id=...)`. Claude can emit `AMEND slice-N: ...` directives which the notebook parses and stores via `store.persist_amendment(plan_id, amendment_dict, amendment_id)`. Each amendment starts as `proposed`. The human accepts or rejects via a dropdown beside the amendment; state transitions via `store.update_amendment_status`.
+
+**Finalize emits the plan artifact.** When the human clicks Finalize, `plan_persistence.finalize_plan()` runs:
+1. Reads all current approvals, question answers, and accepted amendments via the store.
+2. Applies accepted amendments to the in-memory plan dict.
+3. Sets `meta.status = "finalized"`, `design.approved = true`, and `slice.approved` for each approved slice.
+4. Writes the updated YAML back to `.planbook/plans/plan-<id>.yaml`.
+5. Runs `marimo export html` to produce `plan-<id>.html` alongside the YAML as a static archive.
+6. Returns a markdown summary announcing "Plan Finalized" and pointing at the YAML file.
+
+The YAML file is the deliverable. No work-tracking CLI is invoked. The agent running this skill reads the finalized YAML file in Step 6 and hands the approved slices back to the user (or to a separate execution workflow like `/htmlgraph:execute` if the user has HtmlGraph installed — but that is an external tool, not a planbook dependency).
 
 ---
 
-## Step 6: Read Finalized Decisions
+## Step 6: Read the finalized plan
 
-After the human clicks Finalize in the dashboard, the YAML status updates to `finalized`. Read the results:
+After the notebook exits (the human has clicked Finalize):
 
 ```python
-import yaml, sqlite3
-
-# Read plan content
-plan = yaml.safe_load(open(f".htmlgraph/plans/{plan_id}.yaml").read())
+import yaml
+plan = yaml.safe_load(open(".planbook/plans/plan-<id>.yaml").read())
 assert plan["meta"]["status"] == "finalized"
 
-# Read approvals from SQLite
-conn = sqlite3.connect(".htmlgraph/htmlgraph.db")
-approvals = {row[0]: row[1] for row in conn.execute(
-    "SELECT section, value FROM plan_feedback WHERE plan_id=? AND action='approve'",
-    (plan_id,)
-).fetchall()}
-
-# Read question answers from SQLite
-answers = {row[0]: row[1] for row in conn.execute(
-    "SELECT question_id, value FROM plan_feedback WHERE plan_id=? AND action='answer'",
-    (plan_id,)
-).fetchall()}
+approved_slices = [s for s in plan["slices"] if s.get("approved")]
+rejected_slices = [s for s in plan["slices"] if not s.get("approved")]
+decisions = {q["id"]: q.get("answer") for q in plan.get("questions", [])}
 ```
 
-Parse the results:
-- If any slice has `value='False'`: summarize what was rejected. Ask the human — revise or proceed without?
-- If revising: update the YAML, loop to Step 5.
-- If proceeding: note excluded slices.
-
----
-
-## Step 7: Create Work Items and Dispatch
-
-For each approved slice, create a feature and wire dependencies:
-
-```bash
-# Create features for approved slices
-htmlgraph feature create "<slice title>" --track <track-id> --description "<what + why>"
-
-# Wire dependencies
-htmlgraph link add <feat-blocked> <feat-blocker> --rel blocked_by
-```
-
-### Announce Finalized Plan
+Parse the results and report back to the user:
 
 ```
-Plan finalized. Track: <track-id>
+Plan finalized: .planbook/plans/plan-<id>.yaml
 
 Approved slices (N of M):
-  feat-XXXX  Slice 1 title       -> implement
-  feat-XXXX  Slice 2 title       -> implement
+  feat-XXXX  Slice 1 title
+  feat-XXXX  Slice 2 title
 
 Rejected slices:
-  Slice 3 title                  -> excluded (not approved)
+  Slice 3 title — excluded
 
 Design decisions:
-  Q1: Migration caching: schema-version (recommended, accepted)
-  Q2: Error handling: metric-counter (overrode recommendation: structured-log)
-  Q3: SessionStart scope: git-only (recommended, accepted)
+  Q1 (Migration caching): schema-version  (recommended, accepted)
+  Q2 (Error handling):    metric-counter  (overrode recommendation: structured-log)
 ```
 
-**Embed each question answer into every affected slice's task description** under "Accepted Design Decisions". If the human chose "metric-counter" for error handling, the dispatch description must explicitly say that.
-
-Then hand off to `/htmlgraph:execute`.
+The YAML is the handoff. If the user wants to execute the slices, they can use an external executor (e.g. `/htmlgraph:execute`) or implement them manually — both read the same YAML.
 
 ---
 
-## Agent Type Selection
+## Step 7: (Optional) Hand off to an executor
 
-| Agent | When to Use |
-|-------|------------|
-| `htmlgraph:haiku-coder` | Critique (design review), single-file tasks, <50 lines |
-| `htmlgraph:sonnet-coder` | Critique (feasibility), multi-file tasks, moderate complexity |
-| `htmlgraph:opus-coder` | Architecture decisions, complex algorithms, novel design |
+If the user has an execution workflow installed that consumes plan YAMLs, point it at the file:
 
-Default to sonnet unless the task is trivially simple (haiku) or requires deep reasoning (opus).
+```
+.planbook/plans/plan-<id>.yaml
+```
+
+Planbook itself does not ship an executor — it ships the plan. Keeping those concerns separate is the point.
 
 ---
 
-## Key Rules
+## Agent type selection
 
-- **Plans are YAML files** — agents write structured data, not HTML strings
-- **All slice fields are mandatory** — What, Why, Files, DoneWhen, Tests, Effort, Risk
+| Agent | When to use |
+| --- | --- |
+| `plan-critic` | Design review critique — challenge assumptions, identify gaps |
+| `feasibility-reviewer` | Feasibility critique — verify claims against actual code, find prior art |
+| `htmlgraph:sonnet-coder` | Multi-file editing (if HtmlGraph is installed) |
+| `htmlgraph:researcher` | Codebase research (if HtmlGraph is installed) |
+
+The first two are bundled with planbook. The latter two are from HtmlGraph and are used when available — the plan skill falls back to the built-in `Explore` agent if HtmlGraph is not installed.
+
+---
+
+## Key rules
+
+- **Plans are YAML files at `.planbook/plans/`** — not SQLite, not an external service
+- **Approval state lives in `.planbook/planbook.db`** — atomic SQLite writes, survives restarts
+- **All slice fields are mandatory** — what, why, files, done_when, tests, effort, risk
 - **All questions need context** — description + recommended option
-- **Design has three subsections** — Problem, Goals, Constraints (not a single blob)
+- **Design has three subsections** — problem, goals, constraints
 - **Critique challenges assumptions** — not just verifies code
-- **Approvals persist to SQLite** — human can close and reopen without losing state
-- **Finalize is explicit** — human clicks the button, not the agent
-- **TDD is mandatory** — every dispatched task includes tests before implementation
-- **Only approved slices** become features on dispatch
+- **Finalize is explicit** — the human clicks the button inside the notebook
+- **The YAML is the deliverable** — planbook does not create work-tracker entries on its own
+- **No silent no-op** — if the store can't find `.planbook/`, it bootstraps and logs; it never fails silently
