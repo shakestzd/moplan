@@ -264,16 +264,23 @@ class ClaudeChatBackend:
     def _send_via_api(self, message: str) -> Generator[str, None, None]:
         """Best-effort Anthropic API fallback when claude CLI is unavailable.
 
-        Requires: pip install anthropic (checked at runtime — skips if missing).
+        The `anthropic` package is listed in the PEP 723 header of
+        plan_notebook.py, so `uv run --script` should always install it.
+        If it is somehow missing (e.g. running the module outside the
+        marimo script entrypoint), raise with a concrete install hint.
         Session continuity is not supported via this path (stateless API calls).
         """
         try:
             import anthropic  # type: ignore[import]
-        except ImportError:
+        except ImportError as exc:
             raise RuntimeError(
-                "anthropic Python package is not installed. "
-                "Run: pip install anthropic"
-            )
+                "anthropic Python package is not available. The marimo "
+                "entrypoint normally installs it via the PEP 723 header "
+                "in plan_notebook.py. If you are invoking claude_chat.py "
+                "outside that flow, run: "
+                "`uv pip install anthropic` (or add anthropic to your "
+                "project deps)."
+            ) from exc
 
         api_key = os.environ.get("ANTHROPIC_API_KEY", "")
         client = anthropic.Anthropic(api_key=api_key)

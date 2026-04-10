@@ -5,9 +5,21 @@
 #     "pyyaml>=6.0",
 #     "anywidget>=0.9",
 #     "traitlets>=5.0",
+#     "anthropic>=0.40",
 # ]
 # ///
 
+# `uv run --script plan_notebook.py` creates an isolated PEP 723 environment
+# populated only from the `dependencies` list above. It does NOT read a parent
+# pyproject.toml — a planbook install inside a host project with its own
+# pyproject.toml still gets a clean, isolated environment. That isolation is
+# the whole reason plan_notebook.py carries its own PEP 723 header instead of
+# relying on an outer project's dependency list.
+#
+# `anthropic` is included because claude_chat.py falls back to the Anthropic
+# Python API when the `claude` CLI is not on PATH. Without it in this list
+# the API fallback path would raise ImportError at send time, which is
+# exactly the gap flagged by critique item A13 / feasibility risk R3.
 import marimo
 
 __generated_with = "0.22.4"
