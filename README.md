@@ -1,146 +1,112 @@
 # Planbook
 
-CRISPI structured planning for AI-assisted development. A Claude Code plugin that brings structured, reviewable plans to any project.
+CRISPI structured planning for AI-assisted development. A Claude Code plugin that turns freeform plan mode into reviewable YAML plans with vertical slices, dual-agent critique, and an interactive marimo review notebook — all local, all yours.
 
-## What It Does
+## Install
 
-Planbook replaces freeform plan-mode text with structured YAML plans that have:
-
-- **Vertical slices** with acceptance criteria, file lists, effort/risk ratings, and test strategies
-- **Design questions** with recommended answers and option descriptions
-- **Dual-agent critique** (design review + feasibility check) that challenges assumptions before you commit
-- **Interactive review** via Marimo notebooks with persistent approvals
-- **Dispatch** that converts approved slices into tracked work items
-
-## The CRISPI Framework
-
-Every plan follows the CRISPI structure:
-
-| Section | Purpose |
-|---------|---------|
-| **Context** | What exists now, what's wrong, why it matters |
-| **Requirements** | Measurable goals and hard constraints |
-| **Implementation** | Vertical slices, each a deliverable unit |
-| **Scrutiny** | Dual-agent critique challenging the plan |
-| **Progress** | Approval state, feedback, finalization |
-
-## Installation
-
-```bash
-claude plugin add planbook
-```
-
-Or from source:
-```bash
-claude --plugin-dir /path/to/planbook/plugin
-```
-
-## Usage
+Add the marketplace, then install the plugin:
 
 ```
-/plan "Add user authentication"
+/plugin marketplace add shakestzd/planbook
+/plugin install planbook
 ```
 
-This triggers the full workflow:
-1. **Research** — parallel agents investigate the codebase
-2. **Generate** — structured YAML plan with slices, questions, design section
-3. **Critique** — design critic + feasibility reviewer challenge the plan
-4. **Review** — interactive Marimo notebook for human approval
-5. **Dispatch** — approved slices become work items
+Both commands run inside a Claude Code session. Planbook only requires `uv` to be on your PATH (the marimo notebook uses `uv run --script` to create an isolated Python environment on first run — no global `pip install`, no virtual-env setup).
 
-## Plan YAML Schema
+If you prefer to run from a local checkout:
 
-```yaml
-meta:
-  id: plan-<hex8>
-  title: "Plan title"
-  status: draft | review | finalized
-
-design:
-  problem: "Evidence-based description of current state"
-  goals:
-    - "Measurable outcome 1"
-  constraints:
-    - "Hard constraint — why it exists"
-
-slices:
-  - id: feat-<hex8>
-    num: 1
-    title: "Slice title"
-    what: "Specific implementation details"
-    why: "Why this slice exists"
-    files: [path/to/file.go]
-    deps: []
-    done_when:
-      - "Testable acceptance criterion"
-    effort: S | M | L
-    risk: Low | Med | High
-    tests: "Unit + integration test descriptions"
-
-questions:
-  - id: q-<name>
-    text: "Design question?"
-    recommended: option-a
-    options:
-      - key: option-a
-        label: "Description of option A"
-
-critique:
-  assumptions: [...]
-  critics: [...]
-  risks: [...]
-  synthesis: "Key findings summary"
+```
+/plugin marketplace add /absolute/path/to/planbook
+/plugin install planbook
 ```
 
-## Interactive Review
+## What is CRISPI?
 
-Plans are reviewed in Marimo notebooks that persist approvals to SQLite:
+CRISPI is a structured planning format for software work. Every plan has the same five sections so humans and agents can read it the same way:
 
-```bash
-# Launch the review notebook
-planbook review <plan-id>
+| Section | What goes here |
+|---|---|
+| **C — Context** | Current state, evidence, what is wrong, why it matters now |
+| **R — Requirements** | Measurable goals and hard constraints — what "done" looks like |
+| **I — Implementation** | Vertical slices with `what`, `why`, `files`, `done_when`, `tests`, `effort`, `risk`, `deps` |
+| **S — Scrutiny** | Dual-agent critique — a design critic challenges assumptions; a feasibility reviewer verifies claims against the real code |
+| **PI — Progress Items** | Open design questions with recommended answers, approval state, chat amendments, finalize status |
+
+Plans are YAML files (`.planbook/plans/plan-<id>.yaml`) so they are hand-editable, diffable, mergeable, and greppable. Approval state is SQLite (`.planbook/planbook.db`) so clicks in the review notebook are atomic and survive restarts. That split is deliberate — content as text, state as rows.
+
+## Running planbook
+
+### Create or reopen a plan
+
+```
+/plan                       # opens the picker (pick an existing plan or create a new one)
+/plan plan-9ae3f59b         # reopens a specific plan by id
+/plan path/to/plan.yaml     # loads a plan from an explicit path
 ```
 
-The notebook shows:
-- Design discussion with approve checkbox
-- Each slice card with approve checkbox + comment field
-- Design questions with dropdown answers
-- AI critique with assumption badges
-- Feedback summary with progress bar
-- Finalize button (requires all sections approved)
+Under the hood, `/plan` runs:
 
-## Agents
+```
+cd ${CLAUDE_PLUGIN_ROOT}/notebooks && uv run --script plan_notebook.py -- --plan "$ARGUMENTS"
+```
 
-| Agent | Model | Purpose |
-|-------|-------|---------|
-| plan-critic | Haiku | Design review — challenges assumptions, identifies gaps |
-| feasibility-reviewer | Sonnet | Code verification — checks claims against codebase |
+`uv run --script` reads the PEP 723 header inside `plan_notebook.py` and installs the required Python packages (marimo, pyyaml, anywidget, traitlets, anthropic) into an isolated environment on first run. Subsequent runs reuse the cache.
 
-## Project Structure
+### Review flow
+
+The marimo notebook surfaces every part of the plan for human review:
+
+1. **Design Discussion** — problem, goals, constraints. Approve the design section or leave a comment.
+2. **Slice cards** — one per vertical slice. Click to expand; approve each one individually.
+3. **Open Questions** — each question pre-selects the agent's recommended option. The reviewer overrides only where they disagree.
+4. **AI Critique** — dual-agent findings (design critic + feasibility reviewer), rendered as assumption badges, risks, gaps, alternatives, and prior art.
+5. **Chat sidebar** — a Claude-backed chat pane that can emit `AMEND slice-N: ...` directives. Accepted amendments are applied to the YAML when you finalize.
+6. **Feedback Summary** — progress bar.
+7. **Finalize** — click when every section is approved. The plan YAML is rewritten with the approved state and a static HTML archive is exported alongside it.
+
+Every click persists to `.planbook/planbook.db` immediately, so you can close and reopen the notebook without losing progress. The store is discovered by walking up from your current directory until `.planbook/` or a git root is found; if neither exists, it bootstraps `.planbook/` at the git root and logs that action to stderr — never a silent no-op.
+
+### The deliverable
+
+The finalized plan YAML is the output. Planbook does not ship an executor and does not create work-tracker entries on your behalf — the point is a structured, reviewed plan you can hand to any workflow (manual implementation, `/htmlgraph:execute`, GitHub issues, your own scripts). If you want to execute the slices with HtmlGraph's parallel dispatch, install that plugin separately and point `/htmlgraph:execute` at `.planbook/plans/plan-<id>.yaml`. If you don't, just read the file.
+
+## Project layout
 
 ```
 planbook/
+  .claude-plugin/
+    marketplace.json          # marketplace manifest (this file lets /plugin install find the plugin)
   plugin/
-    .claude-plugin/plugin.json    # Plugin manifest
-    agents/                       # Critic agents
-    skills/plan/SKILL.md          # Full planning workflow
-    commands/plan.md              # /plan slash command
-  notebooks/
-    plan_notebook.py              # Main review notebook (Marimo)
-    plan_ui.py                    # UI components
-    plan_persistence.py           # SQLite persistence layer
-    plan_export.py                # HTML/PDF export
-    chat_widget.py                # AI chat in review
-    claude_chat.py                # Claude CLI integration
-    amendment_parser.py           # AMEND directive parser
-    critique_renderer.py          # Critique section renderer
-    dagre_widget.py               # Dependency graph widget
-  docs/                           # Documentation
+    .claude-plugin/
+      plugin.json             # plugin manifest — author, version, keywords
+    agents/
+      plan-critic.md          # design critique agent (Haiku)
+      feasibility-reviewer.md # feasibility review agent (Sonnet)
+    commands/
+      plan.md                 # /plan slash command — launches the notebook
+    skills/
+      plan/SKILL.md           # full planning workflow documentation
+    notebooks/
+      plan_notebook.py        # interactive marimo review notebook (PEP 723 script)
+      plan_export.py          # static-HTML archival export
+      plan_persistence.py     # thin stateless wrappers over PlanbookStore
+      planbook_store.py       # local-first storage: YAML + SQLite, walk-up discovery
+      plan_ui.py              # marimo UI components (cards, badges, chat bubbles)
+      claude_chat.py          # Claude CLI / Anthropic API chat backend
+      amendment_parser.py     # AMEND directive parser
+      critique_renderer.py    # critique-section renderer
+      dagre_widget.py         # dependency-graph widget (anywidget + dagre)
+  README.md
 ```
 
-## Origins
+## Agents bundled with the plugin
 
-Planbook was extracted from [HtmlGraph](https://github.com/shakestzd/htmlgraph), a local-first observability platform for AI-assisted development. The planning system was originally built as an internal tool for coordinating multi-agent development sessions and evolved into a standalone capability.
+| Agent | Model | Purpose |
+|-------|-------|---------|
+| `plan-critic` | Haiku | Design review — challenges assumptions, identifies gaps, surfaces risks |
+| `feasibility-reviewer` | Sonnet | Code verification — reads the plan YAML + real code to validate claims and find prior art |
+
+Both agents read `.planbook/plans/plan-<id>.yaml` directly and emit the structured format described in `plugin/skills/plan/SKILL.md`.
 
 ## License
 

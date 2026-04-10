@@ -1,0 +1,39 @@
+{
+  "name": "planbook",
+  "owner": {
+    "name": "Shakes",
+    "url": "https://github.com/shakestzd"
+  },
+  "description": "CRISPI structured planning for AI-assisted development. Interactive marimo notebooks for reviewing and finalising plans with vertical slices, design questions, and dual-agent critique — no server, no external tooling, plan YAML is the deliverable.",
+  "version": "0.2.0",
+  "plugins": [
+    {
+      "name": "planbook",
+      "version": "0.2.0",
+      "source": "./plugin",
+      "description": "CRISPI plan authoring and review in a local marimo notebook. /plan creates or reopens a structured YAML plan; human approvals persist to .planbook/planbook.db on every click.",
+      "category": "Development Tools",
+      "tags": [
+        "planning",
+        "crispi",
+        "marimo",
+        "claude-code",
+        "review"
+      ],
+      "author": {
+        "name": "Shakes",
+        "url": "https://github.com/shakestzd"
+      },
+      "repository": "https://github.com/shakestzd/planbook",
+      "homepage": "https://github.com/shakestzd/planbook",
+      "license": "MIT",
+      "keywords": [
+        "planning",
+        "crispi",
+        "marimo",
+        "claude-code"
+      ],
+      "strict": false
+    }
+  ]
+}
