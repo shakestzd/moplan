@@ -1,0 +1,254 @@
+meta:
+    id: plan-9ae3f59b
+    track_id: trk-84bcad47
+    title: Package planbook as standalone Claude Code plugin
+    description: |
+        Decouple the planbook marimo notebooks from HtmlGraph's Go CLI and storage layer, restructure the plugin directory so notebooks ship inside plugin/, rewrite /plan and SKILL.md to launch marimo directly, and publish via a marketplace.json so users can /plugin install planbook into any project without HtmlGraph present.
+    created_at: "2026-04-10"
+    status: draft
+    created_by: claude-opus
+    version: 1
+design:
+    problem: |
+        The planbook plugin is structurally present but non-functional as a standalone artifact. The notebooks/ directory lives as a sibling of plugin/, so Claude Code's installer (which only copies the plugin directory into ~/.claude/plugins/cache) would drop the notebooks on install. The /plan slash command is a 7-line pass-through to SKILL.md, which is 500+ lines written entirely around the HtmlGraph Go CLI --- it calls htmlgraph serve, htmlgraph feature create, htmlgraph plan rewrite-yaml, htmlgraph status, and polls .htmlgraph/htmlgraph.db directly. Every persistence-touching notebook file (plan_notebook.py, plan_persistence.py, claude_chat.py, plan_export.py) reads HTMLGRAPH_DIR from env and walks .htmlgraph/ to find htmlgraph.db. plugin.json has only four fields and lists author as "htmlgraph". There is no marketplace.json at the repo root and no pyproject.toml; the only dependency declaration is the PEP 723 header inside plan_notebook.py. A user who runs /plugin install on this repo today cannot reach a working /plan command in any project that does not already have HtmlGraph installed.
+    goals:
+        - '**Installable via marketplace** --- `/plugin marketplace add shakestzd/planbook` plus `/plugin install planbook` produces a working plugin with zero manual setup beyond uv being on PATH'
+        - '**/plan launches marimo standalone** --- the command opens plan_notebook.py in the browser with no HtmlGraph CLI present, resolving sibling imports and PEP 723 dependencies correctly'
+        - '**Plans persist without htmlgraph.db** --- plan creation, review approvals, chat history, and export all work against a planbook-native storage layer inside the user''s project'
+        - '**End-to-end install test passes** --- a fresh clone into a scratch directory with no HtmlGraph installed runs through plan, review, and finalize successfully'
+    constraints:
+        - 'Claude Code''s plugin installer is a pure file-copy into ~/.claude/plugins/cache/{plugin-id}/ --- no Python packages are installed at install time, and files outside plugin/ are not copied (source: Claude Code plugins reference)'
+        - ${CLAUDE_PLUGIN_ROOT} substitutes inside bash-injection blocks within commands, skills, and agents --- this is the primary mechanism for launching the notebook from /plan
+        - marimo notebooks with sibling imports require the CWD to be the notebooks directory at launch --- uvx marimo edit alone does not place siblings on sys.path; the /plan command must cd into the notebooks directory before running
+        - Eight of the nine notebook files currently read HTMLGRAPH_DIR or walk .htmlgraph/ --- every persistence path is coupled to HtmlGraph's storage, so decoupling is a cross-cutting refactor not a targeted edit
+        - SKILL.md is ~500 lines built around htmlgraph CLI orchestration --- a rewrite (not a patch) is required; its current review flow (htmlgraph serve plus SQLite polling) has no standalone analogue and must be replaced with a notebook-native flow
+    approved: false
+    comment: ""
+slices:
+    - id: feat-10000001
+      num: 1
+      title: Restructure plugin layout --- move notebooks/ into plugin/ and fill plugin.json metadata
+      what: |
+        Relocate the notebooks/ directory into plugin/notebooks/ using git mv so history is preserved. Update plugin/.claude-plugin/plugin.json to add the missing metadata fields: author (name and url), homepage, repository, license (MIT), and keywords ([planning, crispi, marimo, claude-code]). Bump version from 0.1.0 to 0.2.0. Fix the author field which currently reads "htmlgraph".
+      why: |
+        Claude Code's installer only copies the plugin/ directory into its cache; anything outside plugin/ is dropped silently. With notebooks/ as a sibling the plugin cannot function after install. Relocating into plugin/notebooks/ also lets ${CLAUDE_PLUGIN_ROOT}/notebooks/plan_notebook.py resolve correctly in bash-injection blocks. Metadata updates are required for marketplace discoverability.
+      files:
+        - plugin/.claude-plugin/plugin.json
+        - plugin/notebooks/
+        - README.md
+      deps: []
+      done_when:
+        - Top-level notebooks/ directory no longer exists in the repo
+        - plugin/notebooks/plan_notebook.py exists and git log --follow shows history preserved
+        - plugin.json includes author (name and url), homepage, repository, license, keywords; version is 0.2.0
+        - No path inside notebook files has been changed by the move (imports still work because CWD-based sys.path is unchanged)
+      effort: S
+      risk: Low
+      tests: |
+        Unit: no new unit tests --- pure relocation.
+        Integration: cd plugin/notebooks && python -c "import plan_ui, plan_persistence, claude_chat, chat_widget, amendment_parser, critique_renderer, dagre_widget" exits 0.
+        Regression: git log --follow plugin/notebooks/plan_notebook.py shows prior commits; JSON schema validation of plugin.json passes.
+      approved: false
+      comment: ""
+    - id: feat-10000002
+      num: 2
+      title: Planbook-native storage --- replace HTMLGRAPH_DIR and htmlgraph.db with .planbook/
+      what: |
+        Introduce a PlanbookStore abstraction (new file plugin/notebooks/planbook_store.py) that owns all persistence. It locates .planbook/ at the project root (walking up from CWD), bootstraps it on first use, and exposes CRUD for plan YAML files (.planbook/plans/plan-<id>.yaml), chat sessions (format per q-storage-format), and approval state. Rewrite plan_persistence.py, plan_notebook.py, claude_chat.py, and plan_export.py to call PlanbookStore instead of reading HTMLGRAPH_DIR or touching htmlgraph.db. Remove every os.environ.get("HTMLGRAPH_DIR", ...), every .htmlgraph/ walk, and every reference to htmlgraph.db. Replace PLAN_YAML_PATH env-var injection with an explicit PLANBOOK_PLAN_ID passed on marimo launch.
+      why: |
+        The single biggest blocker to standalone operation. Today every persistence read/write assumes HtmlGraph's Go CLI has already populated htmlgraph.db; in a fresh project that DB does not exist and the notebook crashes at import time in plan_persistence.py. Decoupling is a prerequisite to every other slice working end-to-end.
+      files:
+        - plugin/notebooks/planbook_store.py
+        - plugin/notebooks/plan_persistence.py
+        - plugin/notebooks/plan_notebook.py
+        - plugin/notebooks/claude_chat.py
+        - plugin/notebooks/plan_export.py
+      deps:
+        - 1
+      done_when:
+        - grep -r 'HTMLGRAPH_DIR|htmlgraph.db|.htmlgraph/' plugin/notebooks/ returns zero matches
+        - PlanbookStore bootstrap creates .planbook/plans/ and .planbook/sessions/ on first use when absent
+        - Plan create, write, read, update, list round-trip works against .planbook/ alone
+        - Chat session persists across notebook restarts without htmlgraph.db
+        - Existing plan export flow produces the same HTML output (regression)
+      effort: L
+      risk: High
+      tests: |
+        Unit: PlanbookStore tests for each CRUD operation; bootstrap-on-missing test; walking-up-for-project-root test (CWD inside subdir finds parent .planbook/).
+        Integration: create plan, approve slice, close notebook, reopen, verify state preserved; run inside a tmpdir with NO .htmlgraph/ present.
+        Regression: plan_export.py still produces identical HTML for a fixture plan YAML.
+      approved: false
+      comment: ""
+    - id: feat-10000003
+      num: 3
+      title: Rewrite /plan command, SKILL.md, and agents for standalone marimo launch
+      what: |
+        Rewrite plugin/commands/plan.md from a SKILL.md pass-through into a command that launches marimo via bash injection: cd ${CLAUDE_PLUGIN_ROOT}/notebooks && uv run --script plan_notebook.py with optional $ARGUMENTS for a plan ID (per q-plan-discovery). Rewrite plugin/skills/plan/SKILL.md end-to-end to remove every reference to the htmlgraph CLI (htmlgraph serve, htmlgraph feature create/start, htmlgraph plan rewrite-yaml, htmlgraph status, /htmlgraph:execute, htmlgraph link add, SQLite polling of htmlgraph.db). Replace the dashboard-based review step with a notebook-native review step. Replace the dispatch step per q-dispatch-scope. Rename the skill from htmlgraph:plan to planbook:plan per q-skill-name. Update plan-critic.md and feasibility-reviewer.md agents to remove any htmlgraph-specific instructions and ensure they work against plan YAMLs in .planbook/plans/.
+      why: |
+        Current SKILL.md is an orchestration wrapper around the HtmlGraph Go CLI --- every step invokes an htmlgraph subcommand. Without that CLI, the skill cannot function. A standalone plugin must replace the entire flow with self-contained steps that work against the planbook-native storage from slice 2.
+      files:
+        - plugin/commands/plan.md
+        - plugin/skills/plan/SKILL.md
+        - plugin/agents/plan-critic.md
+        - plugin/agents/feasibility-reviewer.md
+      deps:
+        - 1
+        - 2
+      done_when:
+        - grep -ri 'htmlgraph' plugin/commands/ plugin/skills/ plugin/agents/ returns zero matches
+        - Skill frontmatter name is planbook:plan
+        - /plan in a fresh project successfully launches marimo and opens plan_notebook.py in the browser
+        - SKILL.md documents the full plan, review, and finalize flow entirely within the notebook, no external CLI calls
+        - plan-critic and feasibility-reviewer agents read from .planbook/plans/ not .htmlgraph/plans/
+      effort: L
+      risk: High
+      tests: |
+        Unit: no code unit tests --- markdown and text changes.
+        Integration: manual run of /plan in a fresh tmpdir with no htmlgraph binary on PATH; notebook opens; a plan can be created and finalized.
+        Regression: grep for htmlgraph strings across plugin/ returns nothing except perhaps README history notes.
+      approved: false
+      comment: ""
+    - id: feat-10000004
+      num: 4
+      title: Python dependency and sibling-import resolution for uv run --script
+      what: |
+        Verify that cd plugin/notebooks && uv run --script plan_notebook.py successfully installs all PEP 723 dependencies AND resolves sibling imports from the other 8 notebook files. Audit plan_notebook.py's PEP 723 header against actual imports across all 9 notebook files and add any missing packages. If uv run --script plus CWD does not resolve siblings, implement the chosen fallback per q-deps-install: either a SessionStart hook at plugin/hooks/session-start.sh that builds a venv at ${CLAUDE_PLUGIN_DATA}/venv, or a plugin/notebooks/pyproject.toml that declares the directory as a package.
+      why: |
+        plan_notebook.py imports 6 sibling modules with bare names. PEP 723 metadata covers external packages but not local sibling files. Launching from the notebooks directory puts siblings on sys.path implicitly, but this needs end-to-end verification in a clean uv environment before we can claim the plugin "just works" after install.
+      files:
+        - plugin/notebooks/plan_notebook.py
+        - plugin/notebooks/pyproject.toml
+        - plugin/hooks/session-start.sh
+        - plugin/.claude-plugin/plugin.json
+      deps:
+        - 1
+      done_when:
+        - In a fresh Python-less environment with only uv installed, cd plugin/notebooks && uv run --script plan_notebook.py exits without ImportError
+        - All 9 notebook files' external imports are covered by the PEP 723 header
+        - Sibling imports (plan_ui, plan_persistence, claude_chat, etc.) resolve without sys.path manipulation beyond default CWD behavior
+        - If a hook-based venv was chosen, the hook runs only on first install (idempotent)
+      effort: M
+      risk: Med
+      tests: |
+        Unit: none.
+        Integration: docker run --rm python:3.11-slim bash -c "pip install uv && cd /repo/plugin/notebooks && uv run --script plan_notebook.py --help" or equivalent non-interactive check.
+        Regression: existing notebook behavior unchanged when run locally.
+      approved: false
+      comment: ""
+    - id: feat-10000005
+      num: 5
+      title: Marketplace manifest and install documentation
+      what: |
+        Create .claude-plugin/marketplace.json at the repo root (sibling of plugin/, not inside plugin/) with a single planbook entry pointing to ./plugin. Update README.md with a copy-pasteable install section: /plugin marketplace add shakestzd/planbook then /plugin install planbook. Add a "What is CRISPI?" explainer section. Replace the line about extraction from HtmlGraph with a neutral credit or remove it. Add a short "Running planbook" section showing the /plan command flow.
+      why: |
+        Without marketplace.json at the repo root, users cannot install the plugin via /plugin install. The README is the first thing users see; it must have a working install flow or the plugin is undiscoverable in practice.
+      files:
+        - .claude-plugin/marketplace.json
+        - README.md
+      deps:
+        - 1
+      done_when:
+        - .claude-plugin/marketplace.json exists at the repo root with a valid planbook entry per Claude Code plugins reference
+        - README.md contains a copy-pasteable install section that works end-to-end
+        - README.md states planbook is standalone and does NOT require htmlgraph
+        - JSON schema validation of marketplace.json passes
+      effort: S
+      risk: Low
+      tests: |
+        Unit: JSON schema validation.
+        Integration: /plugin marketplace add ./ (local path) from a neighbor directory shows planbook as installable in the UI.
+        Regression: none.
+      approved: false
+      comment: ""
+    - id: feat-10000006
+      num: 6
+      title: End-to-end install smoke test in a clean environment
+      what: |
+        Write a shell script (scripts/install-smoke-test.sh) that: creates a scratch directory, clones the planbook repo into it, invokes /plugin marketplace add on the local path, runs a scripted /plan flow against a dummy project, and verifies a plan YAML is produced at .planbook/plans/. Run the script. Triage and fix any discovered issues by amending the relevant earlier slice (not adding fix slices here). Ensure the test runs without HtmlGraph on PATH.
+      why: |
+        All prior slices validate changes in isolation. Integration always surfaces surprises --- missing env vars, CWD assumptions, permission issues, interactive prompts. This slice is the acceptance gate: the plugin actually works for a new user.
+      files:
+        - scripts/install-smoke-test.sh
+      deps:
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+      done_when:
+        - scripts/install-smoke-test.sh exists and is executable
+        - Running the script in a clean directory with no HtmlGraph binary on PATH exits 0
+        - The script produces a .planbook/plans/plan-*.yaml as proof of end-to-end success
+        - No HtmlGraph-related error messages appear in the script output
+      effort: M
+      risk: Med
+      tests: |
+        Unit: none.
+        Integration: the smoke-test script IS the integration test.
+        Regression: re-run existing unit tests from slice 2 to confirm nothing broke during triage fixes.
+      approved: false
+      comment: ""
+questions:
+    - id: q-storage-format
+      text: What storage format should replace htmlgraph.db for plan state, approvals, and chat sessions?
+      description: |
+        The current notebooks read and write HtmlGraph's sqlite DB at .htmlgraph/htmlgraph.db. For a standalone plugin that must be replaced. Option A (pure YAML) is most transparent and git-friendly but requires manual file locking for concurrent writes from the marimo notebook. Option B (sqlite) matches the existing code closely since plan_persistence.py already uses sqlite3 --- minimum diff, handles concurrency natively --- but produces a binary file in user projects. Option C (hybrid) uses YAML for plan content (human-editable, git-diff-friendly) and a small sqlite DB for ephemeral state (approvals, chat sessions) where concurrency matters. Option C is recommended because plan content benefits from being text, but approvals and chat history do not need to be human-edited and benefit from sqlite's atomic writes.
+      recommended: option-c
+      options:
+        - key: option-a
+          label: 'A: Pure YAML --- plans, approvals, and sessions all as YAML files under .planbook/. Maximum transparency, git-friendly, no binary files. Requires file-locking logic for the notebook''s concurrent writes.'
+        - key: option-b
+          label: 'B: Single sqlite DB --- .planbook/planbook.db holds everything. Minimum code diff from today''s sqlite3 usage. Binary file in user projects; less git-friendly.'
+        - key: option-c
+          label: 'C: Hybrid --- plan content as YAML (.planbook/plans/plan-<id>.yaml), approvals and chat sessions in sqlite (.planbook/planbook.db). Best for human-editing of plans and atomic writes for state.'
+      answer: null
+    - id: q-deps-install
+      text: How should runtime Python dependencies (marimo, anywidget, pyyaml, traitlets) get onto the user's machine?
+      description: |
+        Claude Code's plugin installer does not install Python packages --- it is a pure file copy. Option A leans on uv run --script plan_notebook.py plus the PEP 723 header: uv resolves deps on every notebook run, no install step required beyond having uv on PATH (standard for Claude Code users who use uvx). Option B ships a SessionStart hook that builds a persistent venv at ${CLAUDE_PLUGIN_DATA}/venv on first run and injects PYTHONPATH when the notebook launches --- more reliable, ~20s first-run latency, extra moving parts. Option C punts: document that users must run pip install marimo anywidget pyyaml traitlets before first use --- fragile and puts friction on the first run. Option A is recommended because uv is already required for almost every Python-using Claude Code plugin and PEP 723 is designed for exactly this.
+      recommended: option-a
+      options:
+        - key: option-a
+          label: 'A: uv run --script plus PEP 723 --- zero install step, uv resolves deps per launch. Requires uv on PATH. Fastest to implement; relies on uv being present.'
+        - key: option-b
+          label: 'B: SessionStart hook builds .planbook-venv/ once, sets PYTHONPATH --- more reliable, adds ~20s first-run latency and a hook file to maintain.'
+        - key: option-c
+          label: 'C: Document manual pip install --- simplest code, worst UX, highest install failure rate.'
+      answer: null
+    - id: q-skill-name
+      text: Should the skill be renamed from htmlgraph:plan to planbook:plan?
+      description: |
+        plugin/skills/plan/SKILL.md currently declares name: htmlgraph:plan --- a legacy from the extraction. Renaming matches the plugin's standalone identity (the plugin is named planbook, the repo is planbook, the marketplace entry is planbook). Since planbook is being released as a new standalone plugin and has no prior users of just-planbook, there is no migration cost --- the rename is free. Keeping htmlgraph:plan would create persistent confusion about whether the plugin requires HtmlGraph.
+      recommended: option-a
+      options:
+        - key: option-a
+          label: 'A: Rename to planbook:plan --- consistent branding, no legacy coupling, zero migration cost (new plugin).'
+        - key: option-b
+          label: 'B: Keep htmlgraph:plan --- preserves muscle memory for HtmlGraph users; costs new-user clarity.'
+      answer: null
+    - id: q-dispatch-scope
+      text: After finalize, should planbook create work items or dispatch tasks, or stop at producing a plan file?
+      description: |
+        Current SKILL.md (HtmlGraph-native) runs htmlgraph feature create for each approved slice, wires dependencies with htmlgraph link add, then hands off to /htmlgraph:execute. A standalone planbook has no built-in work tracker. Option A treats the plan YAML itself as the deliverable --- user integrates with whatever tracker they use (Linear, GitHub Issues, or htmlgraph if they happen to have it installed). Keeps planbook focused. Option B rebuilds minimal dispatch --- a .planbook/tasks/ directory and a new command. Grows scope significantly and duplicates work trackers. Option C emits a standardized handoff JSON that other tools can consume --- nice but speculative (no consumers today). Option A is recommended because "planbook = planning tool, not execution tool" is a clearer product boundary.
+      recommended: option-a
+      options:
+        - key: option-a
+          label: 'A: Plan YAML is the deliverable --- at finalize, .planbook/plans/plan-<id>.yaml is the output. User drives execution with their own tools. Smallest scope, clearest product identity.'
+        - key: option-b
+          label: 'B: Rebuild minimal dispatch inside planbook --- new /planbook:execute command, .planbook/tasks/ directory. Significant scope growth; duplicates existing work trackers.'
+        - key: option-c
+          label: 'C: Emit standardized crispi-plan.json for other tools to consume --- future-proof but speculative (no consumers exist).'
+      answer: null
+    - id: q-plan-discovery
+      text: How does /plan decide which plan to open when multiple exist in .planbook/plans/?
+      description: |
+        Today plan_notebook.py reads PLAN_YAML_PATH from env (set by the HtmlGraph Go CLI on launch). Standalone, no CLI sets that. Option A accepts an optional argument: /plan <plan-id> opens that plan; bare /plan launches the notebook in a picker-and-create mode that lists .planbook/plans/ and lets the user choose or create. Option B always launches the picker --- single flow, minimum branching. Option C always creates a new plan; editing requires a separate command. Option A is recommended because it supports the "I know what I want" path without friction while also supporting the "show me what's here" path for new users.
+      recommended: option-a
+      options:
+        - key: option-a
+          label: 'A: /plan [plan-id] --- optional arg. Bare /plan opens a picker-and-create UI inside the notebook; arg opens that plan directly.'
+        - key: option-b
+          label: 'B: /plan always opens picker --- single command, single flow. User always goes through the picker.'
+        - key: option-c
+          label: 'C: /plan always creates new; separate /plan-edit <id> to reopen. Strictest separation, most commands, most friction.'
+      answer: null
