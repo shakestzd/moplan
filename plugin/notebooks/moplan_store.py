@@ -73,7 +73,7 @@ Prior art this replaces:
   - plan_persistence.py:53 `_get_db()` — the single existing abstraction point
   - ad-hoc walk-up probes duplicated in plan_notebook.py, plan_export.py, and
     plan_persistence.py (three copies of the same candidate-list logic)
-  - all references to `HTMLGRAPH_DIR` env var and `htmlgraph.db` filename
+  - all references to the legacy storage layer (env var + shared DB file)
 """
 
 from __future__ import annotations
