@@ -34,3 +34,6 @@ Thumbs.db
 .idea/
 *.swp
 *.swo
+
+# Legacy storage dir (renamed to .moplan/ in feat-5b425b35 on 2026-04-13)
+.planbook/
