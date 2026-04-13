@@ -137,6 +137,15 @@ perl -pi -e &#39;s|PLANBOOK_PLAN_ID|MOPLAN_PLAN_ID|g;&#39; plugin/skills/plan/SK
                             <li data-ts="2026-04-13T17:44:32Z" data-tool="Bash" data-success="true" data-event-id="68d70f17-ffd1-4c41-990b-411a44e784b0" data-feature="feat-5b425b35">wc -l /Users/shakes/DevProjects/planbook/CLAUDE.md</li>
                             <li data-ts="2026-04-13T17:44:33Z" data-tool="Bash" data-success="true" data-event-id="0be8dfb8-1da6-4930-bae7-bed4b3b162e4" data-feature="feat-5b425b35">grep -n &#34;planbook&#34; /Users/shakes/DevProjects/planbook/CLAUDE.md</li>
                             <li data-ts="2026-04-13T17:44:40Z" data-tool="Agent" data-success="true" data-event-id="54a84124-8b7f-4417-bf6d-0f9ffc7dadcc" data-feature="feat-5b425b35">**Work item: feat-5b425b35 (in progress) — mechanical rename of planbook → moplan just landed, leaving tautologies i…</li>
+                            <li data-ts="2026-04-13T17:46:21Z" data-tool="Bash" data-success="true" data-event-id="feb5b27c-e46c-41be-8eff-d0a725f83656">set -e
+cd /Users/shakes/DevProjects/planbook
+
+echo &#34;---FINAL SMOKE TEST before commit---&#34;
+scripts/install-smoke-test.sh …</li>
+                            <li data-ts="2026-04-13T17:46:57Z" data-tool="Bash" data-success="true" data-event-id="ca52c712-d5b8-4a29-bc9b-2ac2087fdbcc">set -e
+cd /Users/shakes/DevProjects/planbook
+
+echo &#34;---add .planbook/ back to .gitignore (for stale legacy test dirs)---…</li>
             </ol>
         </section>
     </article>
