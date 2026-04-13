@@ -1,0 +1,36 @@
+# User project state (created when planbook runs in a real project)
+.planbook/
+
+# HtmlGraph runtime artifacts (not persistent state)
+.htmlgraph/.active-session
+.htmlgraph/.launch-mode
+.htmlgraph/debug.log
+.htmlgraph/logs/
+.htmlgraph/htmlgraph.db-shm
+.htmlgraph/htmlgraph.db-wal
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# uv artifacts
+.python-version
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo

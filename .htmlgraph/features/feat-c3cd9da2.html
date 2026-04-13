@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="htmlgraph-version" content="1.0">
+    <title>Planbook-native storage — replace HTMLGRAPH_DIR &#43; htmlgraph.db with .planbook/</title>
+    <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+    <article id="feat-c3cd9da2"
+             data-type="feature"
+             data-status="done"
+             data-priority="medium"
+             data-created="2026-04-10T07:51:24.337548"
+             data-updated="2026-04-10T08:24:55.802787" data-agent-assigned="claude-code" data-track-id="trk-84bcad47">
+
+        <header>
+            <h1>Planbook-native storage — replace HTMLGRAPH_DIR &#43; htmlgraph.db with .planbook/</h1>
+            <div class="metadata">
+                <span class="badge status-done">Done</span>
+                <span class="badge priority-medium">Medium Priority</span>
+            </div>
+        </header>
+
+        <nav data-graph-edges>
+            <section data-edge-type="implemented_in">
+                <h3>Implemented In:</h3>
+                <ul>
+                    <li><a href="d3211ef1-7a7c-4c9d-bacf-ab4357418cf5.html" data-relationship="implemented_in" data-since="2026-04-10T08:12:02.621499">session d3211ef1-7a7c-4c9d-bacf-ab4357418cf5</a></li>
+                </ul>
+            </section>
+            <section data-edge-type="part_of">
+                <h3>Part Of:</h3>
+                <ul>
+                    <li><a href="trk-84bcad47.html" data-relationship="part_of" data-since="2026-04-10T07:51:24.338206">trk-84bcad47</a></li>
+                </ul>
+            </section>
+            <section data-edge-type="blocked_by">
+                <h3>Blocked By:</h3>
+                <ul>
+                    <li><a href="feat-366e3ee9.html" data-relationship="blocked_by" data-since="2026-04-10T07:52:02.816105">Restructure plugin layout — move notebooks/ into plugin/ &#43; fill plugin.json metadata</a></li>
+                </ul>
+            </section>
+        </nav>
+
+        <section data-content>
+            <h3>Description</h3>
+            <p>Slice 2 of plan-9ae3f59b. Blocked by slice 1. THE BIG ONE. Introduce PlanbookStore at plugin/notebooks/planbook_store.py. Existing abstraction point is plan_persistence.py:53 _get_db() — PlanbookStore replaces exactly this function to minimize diff. Walks up from CWD until .planbook/ found OR git root reached, errors clearly otherwise. Bootstraps .planbook/ with clear logging, NEVER silent no-op (per feasibility risk R1). Interface must be documented before any caller refactor begins — HARD GATE (per HIGH-severity risk R1). Rewrites plan_persistence.py, plan_notebook.py, claude_chat.py, plan_export.py to use PlanbookStore. CRITICAL: also replaces hardcoded CLI instruction strings at plan_persistence.py:233-234 ('htmlgraph plan finalize-yaml', '/htmlgraph:execute') — simple grep for HTMLGRAPH_DIR would miss these. Reuses existing mo.cli_args().get('plan') at plan_notebook.py:77 — do NOT invent PLANBOOK_PLAN_ID env var. Accepted design decisions: q-storage-format=C (hybrid — plan content as YAML files at .planbook/plans/plan-.yaml, approvals+chat sessions in sqlite at .planbook/planbook.db for atomic writes). Effort: L, Risk: High.</p>
+        </section>
+    </article>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="htmlgraph-version" content="1.0">
+    <title>Feature D&#43;E: Task board view via mo.query_params &#43; mo.ui.table (persistence already wired via plan_persistence)</title>
+    <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+    <article id="feat-d3ed0492"
+             data-type="feature"
+             data-status="todo"
+             data-priority="high"
+             data-created="2026-04-13T13:48:34.98499"
+             data-updated="2026-04-13T13:55:30.69267" data-agent-assigned="claude-code" data-track-id="trk-84bcad47">
+
+        <header>
+            <h1>Feature D&#43;E: Task board view via mo.query_params &#43; mo.ui.table (persistence already wired via plan_persistence)</h1>
+            <div class="metadata">
+                <span class="badge status-todo">Todo</span>
+                <span class="badge priority-high">High Priority</span>
+            </div>
+        </header>
+
+        <nav data-graph-edges>
+            <section data-edge-type="blocked_by">
+                <h3>Blocked By:</h3>
+                <ul>
+                    <li><a href="feat-4272e5cc.html" data-relationship="blocked_by" data-since="2026-04-13T13:48:35.095473">Feature A: PlanbookStore API completion — create_plan / validate_plan / finalize_plan / get_approvals / get_answers &#43; discover edge case fix</a></li>
+                </ul>
+            </section>
+            <section data-edge-type="part_of">
+                <h3>Part Of:</h3>
+                <ul>
+                    <li><a href="trk-84bcad47.html" data-relationship="part_of" data-since="2026-04-13T13:48:34.985887">trk-84bcad47</a></li>
+                </ul>
+            </section>
+        </nav>
+
+        <section data-content>
+            <h3>Description</h3>
+            <p>Two tightly-coupled pieces ship as one feature because they share reactive plumbing. PART D (persistence wiring): connect mo.ui.checkbox (design approval line 169, per-slice approvals via mo.ui.dictionary line 207-208), mo.ui.radio (question answers line 267), mo.ui.text_area (design comments line 170), mo.ui.dropdown (amendment status line 335) to store.persist_feedback() calls. On notebook mount, call store.load_feedback(plan_id) and pre-populate widget initial values so approvals survive restart. Use mo.state setters in same cell as persist_feedback writes for reactive re-renders. PART E (task board view): add mo.query_params for ?view=tasks deep linking; mo.routes for view switching (no dynamic segments, use query params for IDs). Task board via mo.ui.table with columns: Slice ID, Title, Status dropdown todo/in_progress/done, Dependencies. On plan finalize (Feature A finalize_plan hook), seed one task row per approved slice: store.persist_feedback(plan_id, task, status, todo, question_id=slice_id). Unapproved slices skipped entirely. Stat cards via mo.hstack of mo.stat showing N todo / M in-progress / K done counts. Back-link via mo.md. Aware of mo.ui.table selection bugs marimo #2736 #3610 #8023 #8029 — avoid row-selection-based actions, use per-row button widgets via mo.ui.array embedded in cells. Extend smoke test to verify: checkbox click writes plan_feedback row; notebook restart preserves state; finalize seeds task rows; task dropdown change persists and updates stat cards. Dependencies: blocked_by Feature A (needs store methods). Effort: L. Risk: Med.</p>
+        </section>
+    </article>
+</body>
+</html>

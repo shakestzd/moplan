@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="htmlgraph-version" content="1.0">
+    <title>Feature F: Rename planbook to moplan (full Option 2 rename) — mechanical, runs LAST</title>
+    <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+    <article id="feat-5b425b35"
+             data-type="feature"
+             data-status="todo"
+             data-priority="medium"
+             data-created="2026-04-13T13:48:35.041153"
+             data-updated="2026-04-13T13:55:30.47977" data-agent-assigned="claude-code" data-track-id="trk-84bcad47">
+
+        <header>
+            <h1>Feature F: Rename planbook to moplan (full Option 2 rename) — mechanical, runs LAST</h1>
+            <div class="metadata">
+                <span class="badge status-todo">Todo</span>
+                <span class="badge priority-medium">Medium Priority</span>
+            </div>
+        </header>
+
+        <nav data-graph-edges>
+            <section data-edge-type="blocked_by">
+                <h3>Blocked By:</h3>
+                <ul>
+                    <li><a href="feat-4272e5cc.html" data-relationship="blocked_by" data-since="2026-04-13T13:48:35.263619">Feature A: PlanbookStore API completion — create_plan / validate_plan / finalize_plan / get_approvals / get_answers &#43; discover edge case fix</a></li>
+                    <li><a href="feat-4e13274f.html" data-relationship="blocked_by" data-since="2026-04-13T13:48:35.372133">Rewrite /plan command &#43; SKILL.md &#43; agents for standalone marimo launch</a></li>
+                    <li><a href="feat-d3ed0492.html" data-relationship="blocked_by" data-since="2026-04-13T13:48:35.430971">Feature D&#43;E: Wire notebook approval persistence &#43; add task board view via mo.query_params and mo.ui.table</a></li>
+                    <li><a href="feat-b4275a90.html" data-relationship="blocked_by" data-since="2026-04-13T13:55:30.479639">Custom CRISPI planning agents — plan-researcher and plan-enricher</a></li>
+                </ul>
+            </section>
+            <section data-edge-type="part_of">
+                <h3>Part Of:</h3>
+                <ul>
+                    <li><a href="trk-84bcad47.html" data-relationship="part_of" data-since="2026-04-13T13:48:35.042015">trk-84bcad47</a></li>
+                </ul>
+            </section>
+        </nav>
+
+        <section data-content>
+            <h3>Description</h3>
+            <p>Mechanical rename. Full Option 2 per user decision. Changes: plugin/.claude-plugin/plugin.json name field planbook->moplan; .claude-plugin/marketplace.json plugin entry; README.md title plus install block; plugin/skills/plan/SKILL.md frontmatter name planbook:plan->moplan:plan plus all prose mentions; plugin/commands/plan.md description; plugin/agents/plan-*.md description mentions; Python class rename PlanbookStore->MoplanStore across planbook_store.py and all 4 importing notebook files (plan_notebook.py, plan_export.py, claude_chat.py, plan_persistence.py); storage dir .planbook/->.moplan/ in all Python code paths; file rename planbook_store.py->moplan_store.py; tests/test_planbook_store.py->tests/test_moplan_store.py; scripts/install-smoke-test.sh references. Do NOT rename the git branch trk-84bcad47. BLOCKED BY all other v0.3 features (A, B, C, D+E). Done when: grep -ri planbook plugin/ README.md .claude-plugin/ scripts/ tests/ returns zero matches (case-insensitive, excluding historical markdown changelogs); smoke test passes; imports work; git log readable. CRITICAL: after code rename commit completes, user (not agent) must rename directory on disk: cd .. && mv planbook moplan && cd moplan. This breaks the current Claude Code session — a fresh session in the new directory picks up from CLAUDE.md + HtmlGraph state. Effort: S. Risk: Low.</p>
+        </section>
+    </article>
+</body>
+</html>

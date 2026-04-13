@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="htmlgraph-version" content="1.0">
+    <title>Feature C: SKILL.md identity cleanup — strip 6 htmlgraph refs &#43; point at custom planning agents and new store methods</title>
+    <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+    <article id="feat-4e13274f"
+             data-type="feature"
+             data-status="in-progress"
+             data-priority="medium"
+             data-created="2026-04-10T07:51:34.925026"
+             data-updated="2026-04-13T13:55:30.373514" data-agent-assigned="claude-code" data-track-id="trk-84bcad47">
+
+        <header>
+            <h1>Feature C: SKILL.md identity cleanup — strip 6 htmlgraph refs &#43; point at custom planning agents and new store methods</h1>
+            <div class="metadata">
+                <span class="badge status-in-progress">In Progress</span>
+                <span class="badge priority-medium">Medium Priority</span>
+            </div>
+        </header>
+
+        <nav data-graph-edges>
+            <section data-edge-type="part_of">
+                <h3>Part Of:</h3>
+                <ul>
+                    <li><a href="trk-84bcad47.html" data-relationship="part_of" data-since="2026-04-10T07:51:34.925736">trk-84bcad47</a></li>
+                </ul>
+            </section>
+            <section data-edge-type="blocked_by">
+                <h3>Blocked By:</h3>
+                <ul>
+                    <li><a href="feat-366e3ee9.html" data-relationship="blocked_by" data-since="2026-04-10T07:52:02.867502">Restructure plugin layout — move notebooks/ into plugin/ &#43; fill plugin.json metadata</a></li>
+                    <li><a href="feat-c3cd9da2.html" data-relationship="blocked_by" data-since="2026-04-10T07:52:02.92061">Planbook-native storage — replace HTMLGRAPH_DIR &#43; htmlgraph.db with .planbook/</a></li>
+                    <li><a href="feat-4272e5cc.html" data-relationship="blocked_by" data-since="2026-04-13T13:48:35.153817">Feature A: PlanbookStore API completion — create_plan / validate_plan / finalize_plan / get_approvals / get_answers &#43; discover edge case fix</a></li>
+                    <li><a href="feat-b4275a90.html" data-relationship="blocked_by" data-since="2026-04-13T13:55:30.373372">Custom CRISPI planning agents — plan-researcher and plan-enricher</a></li>
+                </ul>
+            </section>
+            <section data-edge-type="implemented_in">
+                <h3>Implemented In:</h3>
+                <ul>
+                    <li><a href="d3211ef1-7a7c-4c9d-bacf-ab4357418cf5.html" data-relationship="implemented_in" data-since="2026-04-10T08:25:11.372573">session d3211ef1-7a7c-4c9d-bacf-ab4357418cf5</a></li>
+                    <li><a href="a9cf19ef-040c-4269-bb0c-6ed3f616ecde.html" data-relationship="implemented_in" data-since="2026-04-10T09:31:06.070451">session a9cf19ef-040c-4269-bb0c-6ed3f616ecde</a></li>
+                </ul>
+            </section>
+        </nav>
+
+        <section data-content>
+            <h3>Description</h3>
+            <p>Slice 3 of plan-9ae3f59b. Blocked by slices 1 and 2. Rewrite plugin/commands/plan.md to launch marimo via bash injection: cd ${CLAUDE_PLUGIN_ROOT}/notebooks && uv run --script plan_notebook.py -- --plan $ARGUMENTS. Rewrite plugin/skills/plan/SKILL.md end-to-end removing all htmlgraph CLI calls (htmlgraph serve, feature create, plan rewrite-yaml, status, /htmlgraph:execute, link add, SQLite polling). SKILL.md must include concrete 'Review flow' section naming how approvals are persisted via PlanbookStore, how notebook surface handles approve/reject, how finalize emits plan artifact — NO notebook-native hand-waving (per HIGH-severity risk R2). Review happens entirely inside marimo — no dashboard server. Update plan-critic.md and feasibility-reviewer.md to read from .planbook/plans/. Also investigate removing dead chat_widget.py module (plan_notebook.py uses mo.ui.chat() not the custom widget per critique A14). Accepted design decisions: q-skill-name=A (rename htmlgraph:plan → planbook:plan), q-dispatch-scope=A (plan YAML is the deliverable — NO work-tracker CLI invoked at finalize), q-plan-discovery=A (/plan [plan-id] with optional arg, bare /plan opens picker-and-create UI). Effort: L, Risk: High.</p>
+        </section>
+    </article>
+</body>
+</html>

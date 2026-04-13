@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="htmlgraph-version" content="1.0">
+    <title>Feature A: PlanbookStore API completion — create_plan / validate_plan / finalize_plan / get_approvals / get_answers &#43; discover edge case fix</title>
+    <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+    <article id="feat-4272e5cc"
+             data-type="feature"
+             data-status="todo"
+             data-priority="high"
+             data-created="2026-04-13T13:48:34.870396"
+             data-updated="2026-04-13T13:48:34.872467" data-agent-assigned="claude-code" data-track-id="trk-84bcad47">
+
+        <header>
+            <h1>Feature A: PlanbookStore API completion — create_plan / validate_plan / finalize_plan / get_approvals / get_answers &#43; discover edge case fix</h1>
+            <div class="metadata">
+                <span class="badge status-todo">Todo</span>
+                <span class="badge priority-high">High Priority</span>
+            </div>
+        </header>
+
+        <nav data-graph-edges>
+            <section data-edge-type="part_of">
+                <h3>Part Of:</h3>
+                <ul>
+                    <li><a href="trk-84bcad47.html" data-relationship="part_of" data-since="2026-04-13T13:48:34.872388">trk-84bcad47</a></li>
+                </ul>
+            </section>
+        </nav>
+
+        <section data-content>
+            <h3>Description</h3>
+            <p>Add six missing methods to plugin/notebooks/planbook_store.py: create_plan(title, description) scaffolds new plan YAML with meta.status=draft and empty design/slices/questions/critique=null sections, returns plan_id; validate_plan(plan_id) returns (bool, [errors]) checking required CRISPI schema fields; finalize_plan(plan_id) sets meta.status=finalized and meta.finalized_at, raises ValueError if already finalized; set_plan_status(plan_id, status) generic transition helper; get_approvals(plan_id) filters load_feedback rows where action=approve and parses to {section: bool}; get_answers(plan_id) filters rows where action=answer and returns {question_id: option_key}. Also fix discover() edge case: raise PlanbookNotFoundError in non-git dirs when neither .planbook/ nor git_root found, instead of silently bootstrapping at CWD. Add unit tests at tests/test_planbook_store.py covering happy path plus at least one error case per method. Extend install-smoke-test.sh with new subtest for PlanbookNotFoundError case. All 6 methods currently return AttributeError when called. Dependencies: none. Effort: M. Risk: Low.</p>
+        </section>
+    </article>
+</body>
+</html>

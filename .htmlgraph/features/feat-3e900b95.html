@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="htmlgraph-version" content="1.0">
+    <title>End-to-end install smoke test in clean environment</title>
+    <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+    <article id="feat-3e900b95"
+             data-type="feature"
+             data-status="done"
+             data-priority="medium"
+             data-created="2026-04-10T07:51:55.813769"
+             data-updated="2026-04-10T08:41:32.276205" data-agent-assigned="claude-code" data-track-id="trk-84bcad47">
+
+        <header>
+            <h1>End-to-end install smoke test in clean environment</h1>
+            <div class="metadata">
+                <span class="badge status-done">Done</span>
+                <span class="badge priority-medium">Medium Priority</span>
+            </div>
+        </header>
+
+        <nav data-graph-edges>
+            <section data-edge-type="part_of">
+                <h3>Part Of:</h3>
+                <ul>
+                    <li><a href="trk-84bcad47.html" data-relationship="part_of" data-since="2026-04-10T07:51:55.814454">trk-84bcad47</a></li>
+                </ul>
+            </section>
+            <section data-edge-type="blocked_by">
+                <h3>Blocked By:</h3>
+                <ul>
+                    <li><a href="feat-366e3ee9.html" data-relationship="blocked_by" data-since="2026-04-10T07:52:03.085815">Restructure plugin layout — move notebooks/ into plugin/ &#43; fill plugin.json metadata</a></li>
+                    <li><a href="feat-c3cd9da2.html" data-relationship="blocked_by" data-since="2026-04-10T07:52:03.137207">Planbook-native storage — replace HTMLGRAPH_DIR &#43; htmlgraph.db with .planbook/</a></li>
+                    <li><a href="feat-4e13274f.html" data-relationship="blocked_by" data-since="2026-04-10T07:52:03.187944">Rewrite /plan command &#43; SKILL.md &#43; agents for standalone marimo launch</a></li>
+                    <li><a href="feat-e31fcd18.html" data-relationship="blocked_by" data-since="2026-04-10T07:52:03.240138">Python deps &#43; sibling-import resolution for uv run --script</a></li>
+                    <li><a href="feat-6066e04c.html" data-relationship="blocked_by" data-since="2026-04-10T07:52:03.291022">Marketplace manifest &#43; install documentation</a></li>
+                </ul>
+            </section>
+            <section data-edge-type="implemented_in">
+                <h3>Implemented In:</h3>
+                <ul>
+                    <li><a href="d3211ef1-7a7c-4c9d-bacf-ab4357418cf5.html" data-relationship="implemented_in" data-since="2026-04-10T08:37:53.626367">session d3211ef1-7a7c-4c9d-bacf-ab4357418cf5</a></li>
+                </ul>
+            </section>
+        </nav>
+
+        <section data-content>
+            <h3>Description</h3>
+            <p>Slice 6 of plan-9ae3f59b. Blocked by slices 1-5. Acceptance gate. Write scripts/install-smoke-test.sh that: creates scratch dir, copies plugin/ to a simulated cache location (direct file-copy since /plugin marketplace add is interactive and unscriptable per risk R8), cd's into a nested subdirectory (tests walk-up-from-CWD logic from slice 2), runs uv run --script plan_notebook.py --plan test-plan, verifies .planbook/plans/plan-*.yaml is produced. Outputs a manual-test checklist at the end covering interactive /plugin marketplace add and /plugin install steps. Must run with no HtmlGraph binary on PATH. Triage fixes amend earlier slices not this one. Effort: M, Risk: Med.</p>
+        </section>
+    </article>
+</body>
+</html>

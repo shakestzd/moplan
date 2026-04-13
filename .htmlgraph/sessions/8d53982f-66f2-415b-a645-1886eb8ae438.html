@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="htmlgraph-version" content="1.0">
+    <title>Session 2026-04-09T17:49:41Z</title>
+    <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+    <article id="8d53982f-66f2-415b-a645-1886eb8ae438"
+             data-type="session"
+             data-status="completed"
+             data-ended-at="2026-04-10T10:05:44Z"
+             data-agent="claude-code"
+             data-started-at="2026-04-09T17:49:41Z"
+             data-event-count="443"
+             data-is-subagent="false"
+             data-start-commit="">
+
+        <header>
+            <h1>Session 2026-04-09T17:49:41Z</h1>
+            <div class="metadata">
+                <span class="badge status-completed">Completed</span>
+                <span class="badge">claude-code</span>
+                <span class="badge">443 events</span>
+            </div>
+        </header>
+
+        <nav data-graph-edges>
+        </nav>
+
+        <section data-activity-log>
+            <ol reversed>
+                            <li data-ts="2026-04-09T17:50:21Z" data-tool="Bash" data-success="true" data-event-id="evt-3346a29f">htmlgraph find &#34;Multi-Project MVP&#34;</li>
+                            <li data-ts="2026-04-09T17:50:28Z" data-tool="Bash" data-success="true" data-event-id="evt-96f685ef">htmlgraph plan show plan-368a5cd2</li>
+                            <li data-ts="2026-04-09T17:50:40Z" data-tool="ToolSearch" data-success="true" data-event-id="evt-c5bd67f1">select:AskUserQuestion</li>
+                            <li data-ts="2026-04-09T17:50:49Z" data-tool="AskUserQuestion" data-success="true" data-event-id="evt-8435b066">{&#34;questions&#34;:[{&#34;header&#34;:&#34;Amendments&#34;,&#34;multiSelect&#34;:true,&#34;options&#34;:[{&#34;description&#34;:&#34;Revise perf criterion for cached-vs-cold path split; add done_when for cold path \u003c30ms&#34;,&#34;label&#34;:&#34;Tighten latency…</li>
+                            <li data-ts="2026-04-09T17:50:53Z" data-tool="AskUserQuestion" data-success="true" data-event-id="evt-6396c689">{&#34;questions&#34;:[{&#34;header&#34;:&#34;Amendments&#34;,&#34;multiSelect&#34;:true,&#34;options&#34;:[{&#34;description&#34;:&#34;Apply latency, refresh gap, concurrent-write, pin main.go, and re-rate slice 4&#34;,&#34;label&#34;:&#34;All five examples&#34;},{&#34;descri…</li>
+                            <li data-ts="2026-04-09T18:01:12Z" data-tool="Bash" data-success="true" data-event-id="evt-ab95a62a">htmlgraph plan show plan-368a5cd2 --yaml 2&gt;&amp;1 | head -200</li>
+                            <li data-ts="2026-04-09T18:01:14Z" data-tool="Bash" data-success="true" data-event-id="evt-872b1109">htmlgraph plan show --help 2&gt;&amp;1</li>
+                            <li data-ts="2026-04-09T18:01:16Z" data-tool="Bash" data-success="true" data-event-id="evt-b96aea76">htmlgraph plan --help 2&gt;&amp;1</li>
+                            <li data-ts="2026-04-09T18:01:18Z" data-tool="Bash" data-success="true" data-event-id="evt-ea8ca813">htmlgraph plan list-yaml 2&gt;&amp;1 | head -30</li>
+                            <li data-ts="2026-04-09T18:01:21Z" data-tool="Bash" data-success="true" data-event-id="evt-15e64a05">htmlgraph plan rewrite-yaml --help 2&gt;&amp;1</li>
+                            <li data-ts="2026-04-09T18:01:25Z" data-tool="Bash" data-success="true" data-event-id="evt-4bd5d13e">find .htmlgraph -name &#34;plan-368a5cd2*&#34; -type f 2&gt;&amp;1</li>
+                            <li data-ts="2026-04-09T18:01:31Z" data-tool="Agent" data-success="true" data-event-id="evt-5852c1af">Read `.htmlgraph/plans/plan-368a5cd2.yaml` in full and return the complete YAML content verbatim. I need every line — …</li>
+                            <li data-ts="2026-04-09T18:04:40Z" data-tool="Bash" data-success="true" data-event-id="evt-bb8d418b">tail -50 /private/tmp/claude-501/-Users-shakes-DevProjects-htmlgraph/8d53982f-66f2-415b-a645-1886eb8ae438/tasks/a8ccd1bc…</li>
+                            <li data-ts="2026-04-09T18:04:50Z" data-tool="ToolSearch" data-success="true" data-event-id="evt-27498292">select:TaskStop</li>
+                            <li data-ts="2026-04-09T18:04:54Z" data-tool="TaskStop" data-success="true" data-event-id="evt-6b882582">{&#34;task_id&#34;:&#34;a8ccd1bc1f57ad0cf&#34;}</li>
+                            <li data-ts="2026-04-09T18:05:00Z" data-tool="Bash" data-success="true" data-event-id="evt-b6b997d6">wc -l .htmlgraph/plans/plan-368a5cd2.yaml &amp;&amp; cat .htmlgraph/plans/plan-368a5cd2.yaml</li>
+                            <li data-ts="2026-04-09T18:05:03Z" data-tool="Bash" data-success="true" data-event-id="evt-a23d2572">cat /Users/shakes/.claude/projects/-Users-shakes-DevProjects-htmlgraph/8d53982f-66f2-415b-a645-1886eb8ae438/tool-results…</li>
+                            <li data-ts="2026-04-09T18:05:11Z" data-tool="Read" data-success="true" data-event-id="evt-4bc23384">/Users/shakes/DevProjects/htmlgraph/.htmlgraph/plans/plan-368a5cd2.yaml</li>
+                            <li data-ts="2026-04-09T18:05:51Z" data-tool="Bash" data-success="true" data-event-id="evt-aabcaf3b">htmlgraph feature create &#34;Amend Multi-Project MVP plan with 4 refinements&#34; --track trk-8cf41009 --description &#34;Apply ame…</li>
+                            <li data-ts="2026-04-09T18:05:54Z" data-tool="Bash" data-success="true" data-event-id="evt-d07357c7">htmlgraph feature start feat-0c0b1728</li>
+                            <li data-ts="2026-04-09T18:06:24Z" data-tool="Agent" data-success="true" data-event-id="evt-50e1df58">Feature: feat-0c0b1728 (already started — do NOT create a new one; just run `htmlgraph feature start feat-0c0b1728` to…</li>
+                            <li data-ts="2026-04-09T18:06:38Z" data-tool="Bash" data-success="true" data-event-id="evt-2544f905">htmlgraph track list 2&gt;&amp;1 | head -20</li>
+                            <li data-ts="2026-04-09T18:06:41Z" data-tool="Bash" data-success="true" data-event-id="evt-5cb1b1b1">htmlgraph track list 2&gt;&amp;1 | grep -i &#34;agent\|skill\|perf\|context&#34; | head -20</li>
+                            <li data-ts="2026-04-09T18:06:54Z" data-tool="Bash" data-success="true" data-event-id="evt-dbff6824">htmlgraph bug create &#34;Researcher agent bloated by agent-context skill on simple file reads&#34; --track trk-467e565c --descr…</li>
+                            <li data-ts="2026-04-09T18:06:56Z" data-tool="Bash" data-success="true" data-event-id="evt-5712e8ad">htmlgraph bug start bug-4b33ab87</li>
+                            <li data-ts="2026-04-09T18:07:21Z" data-tool="Agent" data-success="true" data-event-id="evt-68582ce2">Bug: bug-4b33ab87 — &#34;Researcher agent bloated by agent-context skill on simple file reads&#34;
+
+Claim the bug first: `html…</li>
+                            <li data-ts="2026-04-09T18:12:56Z" data-tool="Agent" data-success="true" data-event-id="evt-faf7e17a">Bug: bug-4b33ab87 (already in-progress — claim with `htmlgraph bug start bug-4b33ab87`; do NOT create a new one)
+
+## C…</li>
+                            <li data-ts="2026-04-09T18:22:35Z" data-tool="Bash" data-success="true" data-event-id="evt-5b880ec3">htmlgraph plan finalize plan-368a5cd2 2&gt;&amp;1</li>
+                            <li data-ts="2026-04-09T18:22:37Z" data-tool="Bash" data-success="true" data-event-id="evt-a743f405">htmlgraph plan finalize --help 2&gt;&amp;1</li>
+                            <li data-ts="2026-04-09T18:22:39Z" data-tool="Bash" data-success="true" data-event-id="evt-d702f429">htmlgraph plan finalize-yaml --help 2&gt;&amp;1</li>
+                            <li data-ts="2026-04-09T18:22:41Z" data-tool="Bash" data-success="true" data-event-id="evt-bdfa064a">htmlgraph plan finalize-yaml plan-368a5cd2 2&gt;&amp;1</li>
+                            <li data-ts="2026-04-09T18:34:48Z" data-tool="Read" data-success="true" data-event-id="evt-473d8092">/Users/shakes/DevProjects/htmlgraph/plugin/agents/reader.md</li>
+                            <li data-ts="2026-04-09T18:35:02Z" data-tool="Bash" data-success="true" data-event-id="evt-0a634efe">htmlgraph bug create &#34;Execute log shows work item IDs instead of titles in badges&#34; --track trk-00ee0cd0 --description &#34;S…</li>
+                            <li data-ts="2026-04-09T18:35:08Z" data-tool="Bash" data-success="true" data-event-id="evt-4c89b3e9">htmlgraph bug start bug-d3afa0e8</li>
+                            <li data-ts="2026-04-09T18:35:36Z" data-tool="Agent" data-success="true" data-event-id="evt-ae9ad070">Bug: bug-d3afa0e8 — &#34;Execute log shows work item IDs instead of titles in badges&#34;
+
+Claim: `htmlgraph bug start bug-d3a…</li>
+                            <li data-ts="2026-04-09T18:41:13Z" data-tool="Agent" data-success="true" data-event-id="evt-728d6aaf">Bug: bug-d3afa0e8 (already in-progress — claim with `htmlgraph bug start bug-d3afa0e8`)
+
+## Context
+
+Diagnosis complet…</li>
+                            <li data-ts="2026-04-09T18:44:27Z" data-tool="Bash" data-success="true" data-event-id="evt-1f003ac9">git config user.name; git config user.email; echo &#34;---&#34;; git config --global user.name; git config --global user.email; …</li>
+                            <li data-ts="2026-04-09T18:45:46Z" data-tool="Bash" data-success="true" data-event-id="evt-f353d674">htmlgraph bug create &#34;Parallel agents collide on attribution, worktrees cleaned up on stall&#34; --track trk-00ee0cd0 --desc…</li>
+                            <li data-ts="2026-04-09T18:45:49Z" data-tool="Bash" data-success="true" data-event-id="evt-01b6722b">htmlgraph bug start bug-d2d3fb3f</li>
+                            <li data-ts="2026-04-09T18:46:29Z" data-tool="Agent" data-success="true" data-event-id="evt-4d720c64">Bug: bug-d2d3fb3f — &#34;Parallel agents collide on attribution, worktrees cleaned up on stall&#34;
+
+Claim: `htmlgraph bug sta…</li>
+                            <li data-ts="2026-04-09T18:46:59Z" data-tool="Bash" data-success="true" data-event-id="evt-049bc3f2">ls -la .mailmap 2&gt;&amp;1; echo &#34;---&#34;; find . -maxdepth 2 -name &#34;.mailmap&#34; 2&gt;&amp;1</li>
+                            <li data-ts="2026-04-09T18:47:55Z" data-tool="Agent" data-success="true" data-event-id="evt-82151f2d">Create `.mailmap` at the repo root `/Users/shakes/DevProjects/htmlgraph/.mailmap` with this exact content (two lines, fi…</li>
+                            <li data-ts="2026-04-09T18:50:02Z" data-tool="Bash" data-success="true" data-event-id="evt-7d214a85">htmlgraph feature create &#34;Idempotent feature start — short-circuit redundant writes&#34; --track trk-00ee0cd0 --descriptio…</li>
+                            <li data-ts="2026-04-09T18:50:09Z" data-tool="Bash" data-success="true" data-event-id="evt-08990853">htmlgraph feature create &#34;Per-subagent session IDs for parallel attribution&#34; --track trk-00ee0cd0 --description &#34;Fix (b)…</li>
+                            <li data-ts="2026-04-09T18:50:13Z" data-tool="Bash" data-success="true" data-event-id="evt-02d49d1c">htmlgraph link add feat-30c8bd7a blocks feat-315d7d87 2&gt;&amp;1; htmlgraph link add feat-315d7d87 fixes bug-d2d3fb3f 2&gt;&amp;1; ht…</li>
+                            <li data-ts="2026-04-09T18:50:15Z" data-tool="Bash" data-success="true" data-event-id="evt-d4fbd482">htmlgraph link --help 2&gt;&amp;1 | head -30</li>
+                            <li data-ts="2026-04-09T18:50:18Z" data-tool="Bash" data-success="true" data-event-id="evt-2ead95c7">htmlgraph link add feat-30c8bd7a feat-315d7d87 --rel blocked_by 2&gt;&amp;1; htmlgraph link add feat-315d7d87 bug-d2d3fb3f --re…</li>
+                            <li data-ts="2026-04-09T18:51:14Z" data-tool="Agent" data-success="true" data-event-id="evt-351d7b8d">Two linked features to implement, sequentially. Bug: bug-d2d3fb3f.
+
+- **feat-315d7d87** — Idempotent feature start (Ph…</li>
+                            <li data-ts="2026-04-09T18:56:10Z" data-tool="Bash" data-success="true" data-event-id="evt-5b126c43">htmlgraph find feat-315d7d87 2&gt;&amp;1; echo &#34;---&#34;; htmlgraph find feat-30c8bd7a 2&gt;&amp;1</li>
+                            <li data-ts="2026-04-09T18:56:14Z" data-tool="ToolSearch" data-success="true" data-event-id="evt-07a1b01a">select:SendMessage</li>
+                            <li data-ts="2026-04-09T18:56:19Z" data-tool="ToolSearch" data-success="true" data-event-id="evt-181c8163">send message agent continue</li>
+                            <li data-ts="2026-04-09T18:56:29Z" data-tool="Bash" data-success="true" data-event-id="evt-e584752b">tail -100 /private/tmp/claude-501/-Users-shakes-DevProjects-htmlgraph/6fb2f7fc-8e76-4a30-ad96-0d6a22724c18/tasks/ac2078a…</li>
+                            <li data-ts="2026-04-09T18:56:40Z" data-tool="Bash" data-success="true" data-event-id="evt-fb0d4e07">git status --short 2&gt;&amp;1 | head -30</li>
+                            <li data-ts="2026-04-09T18:56:43Z" data-tool="Bash" data-success="true" data-event-id="evt-44bd39bd">git status --short 2&gt;&amp;1 | grep -v &#39;.htmlgraph&#39; | head -40</li>
+                            <li data-ts="2026-04-09T18:57:00Z" data-tool="Grep" data-success="true" data-event-id="evt-a14acefa">/Users/shakes/DevProjects/htmlgraph</li>
+                            <li data-ts="2026-04-09T18:57:05Z" data-tool="Bash" data-success="true" data-event-id="evt-406c949d">git diff cmd/htmlgraph/workitem.go 2&gt;&amp;1 | head -80; echo &#34;---&#34;; git diff cmd/htmlgraph/workitem_test.go 2&gt;&amp;1 | head -20</li>
+                            <li data-ts="2026-04-09T18:58:02Z" data-tool="Agent" data-success="true" data-event-id="evt-ebbf5243">Feature: feat-30c8bd7a — &#34;Per-subagent session IDs for parallel attribution&#34;. Already in-progress — claim with `html…</li>
+                            <li data-ts="2026-04-09T19:02:05Z" data-tool="Agent" data-success="true" data-event-id="evt-6c84bbde">Bug: bug-d2d3fb3f (research continuation — no work item claim needed, this is pure verification)
+
+## Two questions to …</li>
+                            <li data-ts="2026-04-09T19:08:35Z" data-tool="Bash" data-success="true" data-event-id="evt-4eebbec0">wc -l .htmlgraph/debug.log 2&gt;&amp;1; echo &#34;---&#34;; date +%s</li>
+                            <li data-ts="2026-04-09T19:08:44Z" data-tool="Agent" data-success="true" data-event-id="evt-debf5145">Empirical probe A for bug-d2d3fb3f. Do NOT call `htmlgraph bug start` or `htmlgraph feature start` — we are deliberate…</li>
+                            <li data-ts="2026-04-09T19:08:46Z" data-tool="Agent" data-success="true" data-event-id="evt-1202ef95">Empirical probe B for bug-d2d3fb3f. Do NOT call `htmlgraph bug start` or `htmlgraph feature start` — we are deliberate…</li>
+                            <li data-ts="2026-04-09T19:08:48Z" data-tool="Agent" data-success="true" data-event-id="evt-4bcbc226">Empirical probe C for bug-d2d3fb3f. Do NOT call `htmlgraph bug start` or `htmlgraph feature start` — we are deliberate…</li>
+                            <li data-ts="2026-04-09T19:09:00Z" data-tool="Bash" data-success="true" data-event-id="evt-55fadad7">wc -l .htmlgraph/debug.log; echo &#34;---&#34;; tail -n +77916 .htmlgraph/debug.log | wc -l</li>
+                            <li data-ts="2026-04-09T19:09:04Z" data-tool="Bash" data-success="true" data-event-id="evt-652243c1">tail -n +77916 .htmlgraph/debug.log</li>
+                            <li data-ts="2026-04-09T19:09:21Z" data-tool="Bash" data-success="true" data-event-id="evt-9a638026">sqlite3 .htmlgraph/htmlgraph.db &#34;SELECT name FROM sqlite_master WHERE type=&#39;table&#39; AND name LIKE &#39;%event%&#39; OR name LIKE …</li>
+                            <li data-ts="2026-04-09T19:09:24Z" data-tool="Bash" data-success="true" data-event-id="evt-26b1c2ad">sqlite3 .htmlgraph/htmlgraph.db &#34;.schema agent_events&#34; 2&gt;&amp;1 | head -30</li>
+                            <li data-ts="2026-04-09T19:09:31Z" data-tool="Bash" data-success="true" data-event-id="evt-2c6ce7ab">sqlite3 -header -column .htmlgraph/htmlgraph.db &#34;SELECT substr(event_id,1,8) as eid, event_type, tool_name, substr(agent…</li>
+                            <li data-ts="2026-04-09T19:09:48Z" data-tool="Bash" data-success="true" data-event-id="evt-9dba6238">sqlite3 -header -column .htmlgraph/htmlgraph.db &#34;SELECT DISTINCT substr(agent_id,1,20) as agent, COUNT(*) as events, MIN…</li>
+                            <li data-ts="2026-04-09T19:10:04Z" data-tool="Bash" data-success="true" data-event-id="evt-b69d5e9c">sqlite3 -header -column .htmlgraph/htmlgraph.db &#34;SELECT substr(event_id,1,8) as eid, event_type, tool_name, substr(agent…</li>
+                            <li data-ts="2026-04-09T19:12:06Z" data-tool="Bash" data-success="true" data-event-id="evt-3d18e5d8">htmlgraph feature --help 2&gt;&amp;1 | head -30</li>
+                            <li data-ts="2026-04-09T19:12:14Z" data-tool="Bash" data-success="true" data-event-id="evt-75ff26cd">htmlgraph feature complete --help 2&gt;&amp;1</li>
+                            <li data-ts="2026-04-09T19:12:19Z" data-tool="Bash" data-success="true" data-event-id="evt-b9e52c21">htmlgraph feature delete feat-30c8bd7a 2&gt;&amp;1</li>
+                            <li data-ts="2026-04-09T19:12:35Z" data-tool="Bash" data-success="true" data-event-id="evt-e5d0e706">htmlgraph feature create &#34;Key active_work_item attribution on (session_id, agent_id)&#34; --track trk-00ee0cd0 --description…</li>
+                            <li data-ts="2026-04-09T19:12:49Z" data-tool="Bash" data-success="true" data-event-id="evt-1c72299a">htmlgraph bug create &#34;agent_events.parent_agent_id column exists but is never populated&#34; --track trk-00ee0cd0 --descript…</li>
+                            <li data-ts="2026-04-09T19:12:54Z" data-tool="Bash" data-success="true" data-event-id="evt-1f906b3f">htmlgraph link add feat-ab67561e bug-d2d3fb3f --rel implements 2&gt;&amp;1; htmlgraph link add bug-f0961ed2 bug-d2d3fb3f --rel …</li>
+                            <li data-ts="2026-04-09T19:12:59Z" data-tool="Bash" data-success="true" data-event-id="evt-b3e67016">htmlgraph link remove bug-f0961ed2 feat-30c8bd7a --rel caused_by 2&gt;&amp;1</li>
+                            <li data-ts="2026-04-09T19:47:56Z" data-tool="Agent" data-success="true" data-event-id="evt-ac4b6403">Feature: feat-ab67561e — &#34;Key active_work_item attribution on (session_id, agent_id)&#34;. Bug: bug-d2d3fb3f.
+
+Claim: `htm…</li>
+                            <li data-ts="2026-04-09T19:51:31Z" data-tool="Bash" data-success="true" data-event-id="evt-89fcf6e4">htmlgraph find feat-ab67561e 2&gt;&amp;1; echo &#34;---&#34;; git status --short 2&gt;&amp;1 | grep -v &#39;.htmlgraph/&#39; | head -30</li>
+                            <li data-ts="2026-04-09T19:51:41Z" data-tool="Bash" data-success="true" data-event-id="evt-74f602c7">go build ./internal/db/... 2&gt;&amp;1 | tail -20; echo &#34;---TEST---&#34;; go test ./internal/db/ -run TestActive -count=1 2&gt;&amp;1 | ta…</li>
+                            <li data-ts="2026-04-09T19:52:45Z" data-tool="Agent" data-success="true" data-event-id="evt-58934eb0">Feature: feat-ab67561e (already in-progress — `htmlgraph feature start feat-ab67561e` is idempotent). Bug: bug-d2d3fb3…</li>
+                            <li data-ts="2026-04-09T19:53:51Z" data-tool="Bash" data-success="true" data-event-id="evt-142232eb">htmlgraph find feat-d3794599 2&gt;&amp;1; echo &#34;---&#34;; htmlgraph feature show feat-d3794599 2&gt;&amp;1 | head -20</li>
+                            <li data-ts="2026-04-09T19:53:56Z" data-tool="Bash" data-success="true" data-event-id="evt-826b25ce">git status --short 2&gt;&amp;1 | grep -E &#39;(dashboard|index|SKILL|\.mailmap|registry|reader)&#39; | head -20; echo &#34;---&#34;; git diff -…</li>
+                            <li data-ts="2026-04-09T19:54:02Z" data-tool="Bash" data-success="true" data-event-id="evt-992e4e29">git log --oneline --all --since=2.days -- cmd/htmlgraph/dashboard/ 2&gt;&amp;1 | head -15; echo &#34;---WORKTREES---&#34;; git worktree…</li>
+                            <li data-ts="2026-04-09T19:54:11Z" data-tool="Bash" data-success="true" data-event-id="evt-cc56eb29">git log --oneline main..trk-8cf41009 2&gt;&amp;1; echo &#34;---DIFFSTAT---&#34;; git diff main..trk-8cf41009 --stat 2&gt;&amp;1 | tail -20</li>
+                            <li data-ts="2026-04-09T19:54:35Z" data-tool="Bash" data-success="true" data-event-id="evt-03148bae">htmlgraph find feat-ab67561e 2&gt;&amp;1; echo &#34;---GIT STATUS cmd/---&#34;; git status --short cmd/ 2&gt;&amp;1 | head -15</li>
+                            <li data-ts="2026-04-09T19:55:29Z" data-tool="Agent" data-success="true" data-event-id="evt-f79b567f">Code review. Read-only. Do NOT modify any files. Do NOT claim a work item (this is review, not implementation).
+
+## Task…</li>
+                            <li data-ts="2026-04-09T19:59:45Z" data-tool="Bash" data-success="true" data-event-id="evt-9462cf95">(cd .claude/worktrees/trk-8cf41009 &amp;&amp; go build ./... 2&gt;&amp;1 | tail -10 &amp;&amp; echo &#34;---VET---&#34; &amp;&amp; go vet ./... 2&gt;&amp;1 | tail -10…</li>
+                            <li data-ts="2026-04-09T20:01:04Z" data-tool="Bash" data-success="true" data-event-id="evt-20d055bf">cd .claude/worktrees/trk-8cf41009 &amp;&amp; echo &#34;=== registry.go: atomic write, stable ID, OpenReadOnly ===&#34; &amp;&amp; grep -nE &#39;func…</li>
+                            <li data-ts="2026-04-09T20:01:07Z" data-tool="Bash" data-success="true" data-event-id="evt-1f176083">(cd .claude/worktrees/trk-8cf41009 &amp;&amp; echo &#34;=== registry.go: atomic write, stable ID, OpenReadOnly ===&#34; &amp;&amp; grep -nE &#39;fun…</li>
+                            <li data-ts="2026-04-09T20:04:09Z" data-tool="Bash" data-success="true" data-event-id="evt-6b6aa48d">(cd .claude/worktrees/trk-8cf41009 &amp;&amp; echo &#34;=== Slice 2: cached git remote + latency pattern in main.go ===&#34; &amp;&amp; grep -nE…</li>
+                            <li data-ts="2026-04-09T20:04:14Z" data-tool="Bash" data-success="true" data-event-id="evt-3393ed10">(cd .claude/worktrees/trk-8cf41009 &amp;&amp; sed -n &#39;140,170p&#39; cmd/htmlgraph/main.go)</li>
+                            <li data-ts="2026-04-09T20:04:20Z" data-tool="Bash" data-success="true" data-event-id="evt-fc52d450">(cd .claude/worktrees/trk-8cf41009 &amp;&amp; echo &#34;=== Slice 3: projects list uses OpenReadOnly ===&#34; &amp;&amp; grep -nE &#39;OpenReadOnly|…</li>
+                            <li data-ts="2026-04-09T20:04:26Z" data-tool="Bash" data-success="true" data-event-id="evt-a4c2efa7">(cd .claude/worktrees/trk-8cf41009 &amp;&amp; echo &#34;=== Slice 4: /api/mode + /api/projects registry re-read ===&#34; &amp;&amp; grep -nE &#39;&#34;/…</li>
+                            <li data-ts="2026-04-09T20:04:31Z" data-tool="Bash" data-success="true" data-event-id="evt-1d814fe5">(cd .claude/worktrees/trk-8cf41009 &amp;&amp; sed -n &#39;115,145p&#39; cmd/htmlgraph/serve_global.go)</li>
+                            <li data-ts="2026-04-09T20:04:35Z" data-tool="Bash" data-success="true" data-event-id="evt-20db3b1a">(cd .claude/worktrees/trk-8cf41009 &amp;&amp; sed -n &#39;145,220p&#39; cmd/htmlgraph/serve_global.go)</li>
+                            <li data-ts="2026-04-09T20:04:43Z" data-tool="Bash" data-success="true" data-event-id="evt-11a8bca5">(cd .claude/worktrees/trk-8cf41009 &amp;&amp; echo &#34;=== Slice 5: frontend /api/mode detection + projects landing ===&#34; &amp;&amp; grep -n…</li>
+                            <li data-ts="2026-04-09T20:04:49Z" data-tool="Bash" data-success="true" data-event-id="evt-4243a122">(cd .claude/worktrees/trk-8cf41009 &amp;&amp; echo &#34;=== Back button insertion (FIRST CHILD of .nav per bug fix) ===&#34; &amp;&amp; sed -n &#39;…</li>
+                            <li data-ts="2026-04-09T20:04:54Z" data-tool="Bash" data-success="true" data-event-id="evt-78e05040">(cd .claude/worktrees/trk-8cf41009 &amp;&amp; echo &#34;=== Removed old dropdown switcher? ===&#34; &amp;&amp; grep -nE &#39;project-switcher|projec…</li>
+                            <li data-ts="2026-04-09T20:05:06Z" data-tool="Bash" data-success="true" data-event-id="evt-142a8d7a">(cd .claude/worktrees/trk-8cf41009 &amp;&amp; echo &#34;=== Go.mod dep changes ===&#34; &amp;&amp; git diff main..HEAD -- go.mod go.sum 2&gt;&amp;1 | h…</li>
+                            <li data-ts="2026-04-09T20:05:41Z" data-tool="Bash" data-success="true" data-event-id="evt-eb23b5ed">ls -la internal/registry/ 2&gt;&amp;1; echo &#34;---&#34;; (cd .claude/worktrees/trk-8cf41009 &amp;&amp; ls -la internal/registry/) 2&gt;&amp;1</li>
+                            <li data-ts="2026-04-09T20:05:46Z" data-tool="Bash" data-success="true" data-event-id="evt-3d10e549">diff -q internal/registry/registry.go .claude/worktrees/trk-8cf41009/internal/registry/registry.go 2&gt;&amp;1; echo &#34;---&#34;; wc …</li>
+                            <li data-ts="2026-04-09T20:07:01Z" data-tool="Bash" data-success="true" data-event-id="evt-b856d0c7">git status internal/registry/ 2&gt;&amp;1; echo &#34;---IS IT TRACKED ANYWHERE?---&#34;; git log --all --oneline -- internal/registry/r…</li>
+                            <li data-ts="2026-04-09T20:07:12Z" data-tool="Bash" data-success="true" data-event-id="evt-1d4a62fa">echo &#34;=== Does anything on main import internal/registry? ===&#34; &amp;&amp; grep -rn &#39;&#34;github.com/shakestzd/htmlgraph/internal/reg…</li>
+                            <li data-ts="2026-04-09T20:08:11Z" data-tool="Bash" data-success="true" data-event-id="evt-47d96858">rm -rf internal/registry &amp;&amp; ls internal/ | grep -i registry 2&gt;&amp;1; echo &#34;deletion result: $?&#34;</li>
+                            <li data-ts="2026-04-09T20:08:47Z" data-tool="Agent" data-success="true" data-event-id="evt-248f55e0">Task: Merge branch `trk-8cf41009` into `main` in the repo at `/Users/shakes/DevProjects/htmlgraph`. Do NOT claim a work …</li>
+                            <li data-ts="2026-04-09T20:11:31Z" data-tool="Bash" data-success="true" data-event-id="evt-10eb5f61">htmlgraph build 2&gt;&amp;1 | tail -10</li>
+                            <li data-ts="2026-04-09T20:11:36Z" data-tool="Bash" data-success="true" data-event-id="evt-42ee6277">htmlgraph serve --global --port 8087 2&gt;&amp;1</li>
+                            <li data-ts="2026-04-09T20:11:40Z" data-tool="Bash" data-success="true" data-event-id="evt-2fe073b2">sleep 2 &amp;&amp; curl -s http://localhost:8087/api/mode 2&gt;&amp;1; echo; echo &#34;---&#34;; curl -s http://localhost:8087/api/projects 2&gt;&amp;…</li>
+                            <li data-ts="2026-04-09T20:12:38Z" data-tool="Bash" data-success="true" data-event-id="evt-5c93695f">curl -sI http://localhost:8087/api/mode 2&gt;&amp;1 | head -3; echo &#34;---&#34;; tail -5 /private/tmp/claude-501/-Users-shakes-DevPro…</li>
+                            <li data-ts="2026-04-09T20:13:21Z" data-tool="Bash" data-success="true" data-event-id="evt-da024a93">tail -50 /private/tmp/claude-501/-Users-shakes-DevProjects-htmlgraph/6fb2f7fc-8e76-4a30-ad96-0d6a22724c18/tasks/b3rklmht…</li>
+                            <li data-ts="2026-04-09T20:13:26Z" data-tool="Bash" data-success="true" data-event-id="evt-fb2444bb">echo &#34;=== /api/stats (no project — header hits this) ===&#34; &amp;&amp; curl -s -o /dev/null -w &#34;HTTP %{http_code}\n&#34; http://loca…</li>
+                            <li data-ts="2026-04-09T20:13:29Z" data-tool="Bash" data-success="true" data-event-id="evt-73aac962">grep -n &#39;api/&#39; cmd/htmlgraph/dashboard/js/app.js 2&gt;&amp;1 | head -25</li>
+                            <li data-ts="2026-04-09T20:13:32Z" data-tool="Bash" data-success="true" data-event-id="evt-c6d9013e">grep -n &#39;EventSource\|/api/events\|reconnect\|Reconnecting&#39; cmd/htmlgraph/dashboard/js/app.js 2&gt;&amp;1 | head -20</li>
+                            <li data-ts="2026-04-09T20:13:35Z" data-tool="Bash" data-success="true" data-event-id="evt-9de2eb9e">grep -rn &#39;EventSource\|Reconnecting&#39; cmd/htmlgraph/dashboard/ 2&gt;&amp;1 | head -20</li>
+                            <li data-ts="2026-04-09T20:13:39Z" data-tool="Bash" data-success="true" data-event-id="evt-c910ad87">curl -s -o /dev/null -w &#34;HTTP %{http_code}\n&#34; http://localhost:8087/api/events/stream; echo &#34;---&#34;; curl -s -o /dev/null …</li>
+                            <li data-ts="2026-04-09T20:13:44Z" data-tool="Bash" data-success="true" data-event-id="evt-883fca60">curl -s -o /dev/null -w &#34;HTTP %{http_code}\n&#34; &#39;http://localhost:8087/api/events/recent?limit=100&#39;</li>
+                            <li data-ts="2026-04-09T20:14:45Z" data-tool="Bash" data-success="true" data-event-id="evt-90d8e770">htmlgraph bug create &#34;Global dashboard missing SSE + legacy routes — header shows Reconnecting&#34; --track trk-8cf41009 -…</li>
+                            <li data-ts="2026-04-09T20:14:49Z" data-tool="Bash" data-success="true" data-event-id="evt-0e0a141c">htmlgraph bug start bug-d2f30fd5 2&gt;&amp;1; echo &#34;---STOP OLD SERVER---&#34;; kill %b3rklmhte 2&gt;&amp;1 || true; sleep 1; curl -s -o /…</li>
+                            <li data-ts="2026-04-09T20:14:57Z" data-tool="Bash" data-success="true" data-event-id="evt-4a528748">lsof -i :8087 2&gt;&amp;1 | grep LISTEN | awk &#39;{print $2}&#39; | head -1 | xargs -I{} kill {} 2&gt;&amp;1; sleep 1; curl -s -o /dev/null -…</li>
+                            <li data-ts="2026-04-09T20:15:45Z" data-tool="Agent" data-success="true" data-event-id="evt-599c7fa1">Bug: bug-d2f30fd5 — &#34;Global dashboard missing SSE + legacy routes — header shows Reconnecting&#34;. Already in-progress …</li>
+                            <li data-ts="2026-04-09T20:19:20Z" data-tool="Bash" data-success="true" data-event-id="evt-8bee8560">htmlgraph find bug-d2f30fd5 2&gt;&amp;1; echo &#34;---&#34;; git status --short cmd/htmlgraph/ 2&gt;&amp;1 | head -20</li>
+                            <li data-ts="2026-04-09T20:19:23Z" data-tool="Bash" data-success="true" data-event-id="evt-73190ba4">go build ./... 2&gt;&amp;1 | tail -15; echo &#34;---VET---&#34;; go vet ./... 2&gt;&amp;1 | tail -10</li>
+                            <li data-ts="2026-04-09T20:19:28Z" data-tool="Bash" data-success="true" data-event-id="evt-cdd8aa23">go test ./cmd/htmlgraph/ ./internal/registry/ 2&gt;&amp;1 | tail -20</li>
+                            <li data-ts="2026-04-09T20:20:38Z" data-tool="Bash" data-success="true" data-event-id="evt-efa4dda5">htmlgraph build 2&gt;&amp;1 | tail -5</li>
+                            <li data-ts="2026-04-09T20:20:45Z" data-tool="Bash" data-success="true" data-event-id="evt-0517759e">htmlgraph serve --global --port 8087 2&gt;&amp;1</li>
+                            <li data-ts="2026-04-09T20:20:50Z" data-tool="Bash" data-success="true" data-event-id="evt-5b137433">sleep 2 &amp;&amp; echo &#34;=== /api/events/stream ===&#34; &amp;&amp; curl -s -o /dev/null -w &#34;HTTP %{http_code}\n&#34; -m 1 http://localhost:8087…</li>
+                            <li data-ts="2026-04-09T20:21:00Z" data-tool="Bash" data-success="true" data-event-id="evt-40fde50e">htmlgraph bug complete bug-d2f30fd5 2&gt;&amp;1</li>
+                            <li data-ts="2026-04-09T20:34:05Z" data-tool="Bash" data-success="true" data-event-id="evt-aae1375e">tail -30 /private/tmp/claude-501/-Users-shakes-DevProjects-htmlgraph/6fb2f7fc-8e76-4a30-ad96-0d6a22724c18/tasks/bm204knt…</li>
+                            <li data-ts="2026-04-09T20:34:09Z" data-tool="Bash" data-success="true" data-event-id="evt-149d6799">grep -rn &#39;plan.*chat\|/api/plans/.*/chat\|planchat&#39; cmd/htmlgraph/dashboard/ 2&gt;&amp;1 | head -20</li>
+                            <li data-ts="2026-04-09T20:34:12Z" data-tool="Bash" data-success="true" data-event-id="evt-74aa5315">grep -rn &#34;api/plans&#34; cmd/htmlgraph/dashboard/js/ cmd/htmlgraph/dashboard/components/ 2&gt;&amp;1 | head -20</li>
+                            <li data-ts="2026-04-09T20:34:15Z" data-tool="Bash" data-success="true" data-event-id="evt-353f7983">grep -rn &#34;&#39;/api/plans&#34; cmd/htmlgraph/dashboard/ 2&gt;&amp;1 | head -20</li>
+                            <li data-ts="2026-04-09T20:34:18Z" data-tool="Bash" data-success="true" data-event-id="evt-ad57fb5e">grep -rn &#34;api/plans&#34; cmd/htmlgraph/dashboard/ 2&gt;&amp;1 | head -20</li>
+                            <li data-ts="2026-04-09T20:34:25Z" data-tool="Bash" data-success="true" data-event-id="evt-3f48d1b0">grep -rn &#34;plans&#34; cmd/htmlgraph/dashboard/js/app.js 2&gt;&amp;1 | head -20</li>
+                            <li data-ts="2026-04-09T20:34:29Z" data-tool="Bash" data-success="true" data-event-id="evt-8ca7d302">grep -n &#34;chat\|/api/plans.*chat&#34; cmd/htmlgraph/dashboard/js/app.js 2&gt;&amp;1 | head -15</li>
+                            <li data-ts="2026-04-09T20:34:32Z" data-tool="Bash" data-success="true" data-event-id="evt-ff3a262f">grep -rn &#34;&#39;/api/&#34; cmd/htmlgraph/dashboard/components/ 2&gt;&amp;1 | head -20</li>
+                            <li data-ts="2026-04-09T20:34:35Z" data-tool="Bash" data-success="true" data-event-id="evt-7e3ee767">grep -rn &#39;api/plans\|chat&#39; cmd/htmlgraph/dashboard/components/plan-chat* 2&gt;&amp;1 | head -20; echo &#34;---&#34;; ls cmd/htmlgraph/d…</li>
+                            <li data-ts="2026-04-09T20:34:39Z" data-tool="Bash" data-success="true" data-event-id="evt-88d9166a">grep -rn &#34;chat&#34; cmd/htmlgraph/dashboard/js/ 2&gt;&amp;1 | grep -i &#34;api\|fetch\|chat-input&#34; | head -20</li>
+                            <li data-ts="2026-04-09T20:34:43Z" data-tool="Bash" data-success="true" data-event-id="evt-067fb024">ls cmd/htmlgraph/dashboard/js/ 2&gt;&amp;1; echo &#34;---&#34;; grep -rn &#34;chat-input\|plan-chat\|planchat&#34; cmd/htmlgraph/dashboard/ 2&gt;&amp;…</li>
+                            <li data-ts="2026-04-09T20:34:46Z" data-tool="Bash" data-success="true" data-event-id="evt-5ac49f32">grep -n &#34;chat-input\|chat-bubble\|Plan Discussion\|Ask about the plan&#34; cmd/htmlgraph/dashboard/index.html 2&gt;&amp;1 | head -1…</li>
+                            <li data-ts="2026-04-09T20:34:50Z" data-tool="Bash" data-success="true" data-event-id="evt-8e4eae21">grep -rn &#34;Plan Discussion\|Ask about the plan&#34; cmd/htmlgraph/dashboard/ 2&gt;&amp;1 | head -10</li>
+                            <li data-ts="2026-04-09T20:34:53Z" data-tool="Bash" data-success="true" data-event-id="evt-af0d66b3">grep -rn &#34;Plan Discussion\|Ask about the plan&#34; cmd/htmlgraph/ 2&gt;&amp;1 | head -10</li>
+                            <li data-ts="2026-04-09T20:34:57Z" data-tool="Bash" data-success="true" data-event-id="evt-c6791201">grep -rn &#34;Plan Discussion&#34; cmd/ internal/ 2&gt;&amp;1 | head</li>
+                            <li data-ts="2026-04-09T20:35:00Z" data-tool="Bash" data-success="true" data-event-id="evt-6b989b46">sed -n &#39;400,500p&#39; internal/plantmpl/templates/plan_page.gohtml 2&gt;&amp;1</li>
+                            <li data-ts="2026-04-09T20:35:09Z" data-tool="Bash" data-success="true" data-event-id="evt-51cd856b">grep -n &#34;chat-send\|chat-input\|chatSend\|fetch.*chat\|&#39;/api/plans&#39;\|/chat&#34; internal/plantmpl/templates/plan_page.gohtml…</li>
+                            <li data-ts="2026-04-09T20:35:16Z" data-tool="Bash" data-success="true" data-event-id="evt-6b7c6bbb">sed -n &#39;895,930p&#39; internal/plantmpl/templates/plan_page.gohtml 2&gt;&amp;1</li>
+                            <li data-ts="2026-04-09T20:35:25Z" data-tool="Bash" data-success="true" data-event-id="evt-a86558bb">curl -s -o /dev/null -w &#34;HTTP %{http_code}\n&#34; -X POST -H &#34;Content-Type: application/json&#34; -d &#39;{&#34;message&#34;:&#34;hi&#34;}&#39; &#39;http://…</li>
+                            <li data-ts="2026-04-09T20:36:08Z" data-tool="Bash" data-success="true" data-event-id="evt-a5258445">htmlgraph bug create &#34;Plan chat + embedded plan template fetches fail in global mode — missing ?project&#34; --track trk-8…</li>
+                            <li data-ts="2026-04-09T20:36:40Z" data-tool="Agent" data-success="true" data-event-id="evt-ccacfb84">Bug: bug-3e72b8cd (in-progress — claim with `htmlgraph bug start bug-3e72b8cd`)
+
+## Problem
+
+`internal/plantmpl/templa…</li>
+                            <li data-ts="2026-04-09T20:45:43Z" data-tool="Bash" data-success="true" data-event-id="evt-40e69c74">htmlgraph bug delete bug-3e72b8cd 2&gt;&amp;1; echo &#34;---STOP SERVER---&#34;; lsof -i :8087 2&gt;&amp;1 | grep LISTEN | awk &#39;{print $2}&#39; | …</li>
+                            <li data-ts="2026-04-09T20:45:55Z" data-tool="Bash" data-success="true" data-event-id="evt-45f59b19">htmlgraph track create &#34;Multi-Project Hardening — per-project process isolation&#34; --description &#34;Re-architect htmlgraph…</li>
+                            <li data-ts="2026-04-09T20:46:53Z" data-tool="Skill" data-success="true" data-event-id="evt-e8edc81a">{&#34;args&#34;:&#34;trk-cb36e595\n\nTopic: Re-architect htmlgraph serve --global from shared-process query-param dispatch to per-project child-process reverse-proxy isolation.\n\n# Context and prior art\n\n## Wh…</li>
+                            <li data-ts="2026-04-09T20:47:03Z" data-tool="Bash" data-success="true" data-event-id="evt-96af199a">htmlgraph feature create &#34;Plan: Multi-Project Hardening&#34; --track trk-cb36e595 --description &#34;Planning feature for the pe…</li>
+                            <li data-ts="2026-04-09T20:47:09Z" data-tool="Bash" data-success="true" data-event-id="evt-c7fb921b">htmlgraph feature start feat-ee2db473 2&gt;&amp;1; echo &#34;---CREATE PLAN---&#34;; htmlgraph plan create &#34;Multi-Project Hardening —…</li>
+                            <li data-ts="2026-04-09T20:47:12Z" data-tool="Bash" data-success="true" data-event-id="evt-95759a8f">htmlgraph plan create --help 2&gt;&amp;1</li>
+                            <li data-ts="2026-04-09T20:47:16Z" data-tool="Bash" data-success="true" data-event-id="evt-4150dca4">htmlgraph plan create &#34;Multi-Project Hardening — per-project process isolation&#34; --description &#34;Re-architect htmlgraph …</li>
+                            <li data-ts="2026-04-09T20:47:20Z" data-tool="Bash" data-success="true" data-event-id="evt-dbb922b5">ls .htmlgraph/plans/plan-5cce0cf0* 2&gt;&amp;1; echo &#34;---&#34;; htmlgraph plan create-yaml --help 2&gt;&amp;1</li>
+                            <li data-ts="2026-04-09T20:47:28Z" data-tool="Bash" data-success="true" data-event-id="evt-326eaf7f">htmlgraph plan delete plan-5cce0cf0 2&gt;&amp;1; echo &#34;---&#34;; htmlgraph plan create-yaml &#34;Multi-Project Hardening — per-projec…</li>
+                            <li data-ts="2026-04-09T20:48:13Z" data-tool="Agent" data-success="true" data-event-id="evt-192e7f97">Research task for plan-237fb251 (Multi-Project Hardening — per-project process isolation). Read-only. Do NOT claim a w…</li>
+                            <li data-ts="2026-04-09T20:55:20Z" data-tool="Write" data-success="true" data-event-id="evt-5d91fe6a">/tmp/plan-237fb251.yaml</li>
+                            <li data-ts="2026-04-09T20:57:23Z" data-tool="Bash" data-success="true" data-event-id="evt-2c814126">htmlgraph plan rewrite-yaml plan-237fb251 --file /tmp/plan-237fb251.yaml 2&gt;&amp;1; echo &#34;---VALIDATE---&#34;; htmlgraph plan val…</li>
+                            <li data-ts="2026-04-09T20:57:29Z" data-tool="Bash" data-success="true" data-event-id="evt-26f12a4e">sed -n &#39;30,40p&#39; /tmp/plan-237fb251.yaml</li>
+                            <li data-ts="2026-04-09T20:57:50Z" data-tool="Bash" data-success="true" data-event-id="evt-d400fed5">awk &#39;NR==34 {print NR&#34;: &#34;$0}&#39; /tmp/plan-237fb251.yaml; echo &#34;---&#34;; awk &#39;NR&gt;=30 &amp;&amp; NR&lt;=40 {print NR&#34;: &#34;$0}&#39; /tmp/plan-237…</li>
+                            <li data-ts="2026-04-09T20:58:24Z" data-tool="Edit" data-success="true" data-event-id="evt-0c5160f8">/tmp/plan-237fb251.yaml</li>
+                            <li data-ts="2026-04-09T20:58:27Z" data-tool="Bash" data-success="true" data-event-id="evt-00b6be8a">htmlgraph plan rewrite-yaml plan-237fb251 --file /tmp/plan-237fb251.yaml 2&gt;&amp;1</li>
+                            <li data-ts="2026-04-09T20:58:30Z" data-tool="Bash" data-success="true" data-event-id="evt-a6bf306a">awk &#39;NR==56 {print NR&#34;: &#34;$0}&#39; /tmp/plan-237fb251.yaml</li>
+                            <li data-ts="2026-04-09T20:58:43Z" data-tool="Bash" data-success="true" data-event-id="evt-3b629e65">uv run python -c &#34;import yaml; import sys; data = yaml.safe_load(open(&#39;/tmp/plan-237fb251.yaml&#39;).read()); print(&#39;valid&#39;)…</li>
+                            <li data-ts="2026-04-09T20:58:50Z" data-tool="Bash" data-success="true" data-event-id="evt-2c5483eb">uv run --with pyyaml python3 &lt;&lt; &#39;PYEOF&#39;
+import yaml
+with open(&#39;/tmp/plan-237fb251.yaml&#39;) as f:
+    try:
+        data = y…</li>
+                            <li data-ts="2026-04-09T21:03:35Z" data-tool="Write" data-success="true" data-event-id="evt-d10e3fff">/tmp/build_plan.py</li>
+                            <li data-ts="2026-04-09T21:03:41Z" data-tool="Bash" data-success="true" data-event-id="evt-2b206fb7">uv run --with pyyaml python3 /tmp/build_plan.py 2&gt;&amp;1</li>
+                            <li data-ts="2026-04-09T21:03:45Z" data-tool="Bash" data-success="true" data-event-id="evt-89bae7a1">htmlgraph plan rewrite-yaml plan-237fb251 --file /tmp/plan-237fb251.yaml 2&gt;&amp;1; echo &#34;---VALIDATE---&#34;; htmlgraph plan val…</li>
+                            <li data-ts="2026-04-09T21:04:27Z" data-tool="Agent" data-success="true" data-event-id="evt-53489224">Design review of `.htmlgraph/plans/plan-237fb251.yaml` — the Multi-Project Hardening plan that re-architects `htmlgrap…</li>
+                            <li data-ts="2026-04-09T21:05:30Z" data-tool="Agent" data-success="true" data-event-id="evt-6e623857">Feasibility review of `.htmlgraph/plans/plan-237fb251.yaml` — Multi-Project Hardening via per-project child processes …</li>
+                            <li data-ts="2026-04-09T21:13:15Z" data-tool="Write" data-success="true" data-event-id="evt-f94a500d">/tmp/build_plan_v2.py</li>
+                            <li data-ts="2026-04-09T21:13:20Z" data-tool="Bash" data-success="true" data-event-id="evt-291415ba">uv run --with pyyaml python3 /tmp/build_plan_v2.py 2&gt;&amp;1 &amp;&amp; htmlgraph plan rewrite-yaml plan-237fb251 --file /tmp/plan-23…</li>
+                            <li data-ts="2026-04-09T21:13:26Z" data-tool="Bash" data-success="true" data-event-id="evt-a35b8bd8">htmlgraph serve --port 8087 2&gt;&amp;1</li>
+                            <li data-ts="2026-04-09T21:13:30Z" data-tool="Bash" data-success="true" data-event-id="evt-f135c47a">sleep 2 &amp;&amp; curl -s -o /dev/null -w &#34;HTTP %{http_code}\n&#34; http://localhost:8087/api/mode; echo &#34;---&#34;; curl -s http://loca…</li>
+                            <li data-ts="2026-04-09T21:39:00Z" data-tool="Write" data-success="true" data-event-id="evt-7f2d6386">/tmp/build_plan_v3.py</li>
+                            <li data-ts="2026-04-09T21:39:05Z" data-tool="Bash" data-success="true" data-event-id="evt-9e88b77e">uv run --with pyyaml python3 /tmp/build_plan_v3.py 2&gt;&amp;1 &amp;&amp; htmlgraph plan rewrite-yaml plan-237fb251 --file /tmp/plan-23…</li>
+                            <li data-ts="2026-04-09T21:45:24Z" data-tool="Bash" data-success="true" data-event-id="evt-429ac3ad">htmlgraph plan list-yaml 2&gt;&amp;1 | head -10; echo &#34;---&#34;; curl -s http://localhost:8087/api/plans 2&gt;&amp;1 | head -c 2000</li>
+                            <li data-ts="2026-04-09T21:45:32Z" data-tool="Bash" data-success="true" data-event-id="evt-1bdfb0b3">htmlgraph plan render plan-237fb251 2&gt;&amp;1; echo &#34;---&#34;; ls -la .htmlgraph/plans/plan-237fb251* 2&gt;&amp;1</li>
+                            <li data-ts="2026-04-09T21:45:36Z" data-tool="Bash" data-success="true" data-event-id="evt-efcf016b">curl -s http://localhost:8087/api/plans 2&gt;&amp;1 | grep -o &#39;&#34;id&#34;:&#34;plan-[a-f0-9]*&#34;&#39; | head -10</li>
+                            <li data-ts="2026-04-09T21:53:17Z" data-tool="Write" data-success="true" data-event-id="evt-e15d0502">/tmp/build_plan_v4.py</li>
+                            <li data-ts="2026-04-09T21:53:23Z" data-tool="Bash" data-success="true" data-event-id="evt-a4484fa3">uv run --with pyyaml python3 /tmp/build_plan_v4.py 2&gt;&amp;1 &amp;&amp; htmlgraph plan rewrite-yaml plan-237fb251 --file /tmp/plan-23…</li>
+                            <li data-ts="2026-04-09T22:02:45Z" data-tool="Bash" data-success="true" data-event-id="evt-5cbdca6d">htmlgraph plan finalize-yaml plan-237fb251 2&gt;&amp;1</li>
+                            <li data-ts="2026-04-09T22:04:17Z" data-tool="Bash" data-success="true" data-event-id="evt-8dbc3ea0">git worktree list 2&gt;&amp;1; echo &#34;---&#34;; git status --short 2&gt;&amp;1 | head -30</li>
+                            <li data-ts="2026-04-09T22:04:22Z" data-tool="Bash" data-success="true" data-event-id="evt-fea30914">git status --short 2&gt;&amp;1 | grep -vE &#39;^\s*M\s*\.htmlgraph/&#39; | head -40</li>
+                            <li data-ts="2026-04-09T22:06:29Z" data-tool="Agent" data-success="true" data-event-id="evt-3bb4a566">Task: Commit the pending work in main worktree in three logical commits, then create a git worktree for the trk-cb36e595…</li>
+                            <li data-ts="2026-04-10T02:44:49Z" data-tool="Bash" data-success="true" data-event-id="evt-c1cebe0d">git -C .claude/worktrees/trk-cb36e595 log --oneline main..HEAD 2&gt;&amp;1; echo &#34;---FEATURE STATES---&#34;; for id in feat-79fd74b…</li>
+                            <li data-ts="2026-04-10T02:44:55Z" data-tool="Bash" data-success="true" data-event-id="evt-cb54dbf2">ls .claude/worktrees/ 2&gt;&amp;1; echo &#34;---&#34;; git worktree list 2&gt;&amp;1</li>
+                            <li data-ts="2026-04-10T02:45:08Z" data-tool="Bash" data-success="true" data-event-id="evt-3d975794">git log --oneline main..trk-8cf41009 2&gt;&amp;1 | head -10; echo &#34;---cb36e595 branch---&#34;; git log --oneline main..trk-cb36e595…</li>
+                            <li data-ts="2026-04-10T02:45:41Z" data-tool="Bash" data-success="true" data-event-id="evt-39a9724a">(cd .claude/worktrees/trk-8cf41009 &amp;&amp; git status --short 2&gt;&amp;1 | head -10 &amp;&amp; echo &#34;---BUILD---&#34; &amp;&amp; go build ./... 2&gt;&amp;1 | …</li>
+                            <li data-ts="2026-04-10T02:50:52Z" data-tool="Bash" data-success="true" data-event-id="evt-8ecaffcd">(cd .claude/worktrees/trk-8cf41009 &amp;&amp; ls internal/childproc/ 2&gt;&amp;1; echo &#34;---&#34;; go test -tags=integration ./cmd/htmlgraph…</li>
+                            <li data-ts="2026-04-10T03:21:13Z" data-tool="Agent" data-success="true" data-event-id="evt-7142ec42">Three sequential tasks in the main worktree at `/Users/shakes/DevProjects/htmlgraph`. Do NOT claim a work item. Do NOT s…</li>
+                            <li data-ts="2026-04-10T03:26:20Z" data-tool="Bash" data-success="true" data-event-id="evt-5e633f4a">lsof -i :8087 2&gt;&amp;1 | grep LISTEN | awk &#39;{print $2}&#39; | head -1 | xargs -I{} kill {} 2&gt;&amp;1; sleep 1; htmlgraph build 2&gt;&amp;1 |…</li>
+                            <li data-ts="2026-04-10T03:26:28Z" data-tool="Bash" data-success="true" data-event-id="evt-81fa2188">htmlgraph serve --port 8087 2&gt;&amp;1</li>
+                            <li data-ts="2026-04-10T03:26:32Z" data-tool="Bash" data-success="true" data-event-id="evt-d6421a40">sleep 2 &amp;&amp; cat /private/tmp/claude-501/-Users-shakes-DevProjects-htmlgraph/6fb2f7fc-8e76-4a30-ad96-0d6a22724c18/tasks/b0…</li>
+                            <li data-ts="2026-04-10T03:30:14Z" data-tool="Bash" data-success="true" data-event-id="evt-78e9b3c1">htmlgraph bug list --status todo 2&gt;&amp;1 | head -20; echo &#34;---IN-PROGRESS---&#34;; htmlgraph bug list --status in-progress 2&gt;&amp;1…</li>
+                            <li data-ts="2026-04-10T03:30:20Z" data-tool="Bash" data-success="true" data-event-id="evt-1f39c34d">for id in bug-d2f30fd5 bug-d3afa0e8 bug-4b33ab87 bug-d2d3fb3f bug-f0961ed2 bug-50c7eed0 bug-3e72b8cd; do htmlgraph find …</li>
+                            <li data-ts="2026-04-10T03:30:26Z" data-tool="Bash" data-success="true" data-event-id="evt-d1ec9c1c">for id in bug-d2f30fd5 bug-d3afa0e8 bug-4b33ab87 bug-d2d3fb3f bug-f0961ed2 bug-50c7eed0; do htmlgraph find &#34;$id&#34; 2&gt;&amp;1 | …</li>
+                            <li data-ts="2026-04-10T03:30:31Z" data-tool="Bash" data-success="true" data-event-id="evt-d33c28b0">htmlgraph find bug-d2f30fd5 2&gt;&amp;1; htmlgraph find bug-d3afa0e8 2&gt;&amp;1; htmlgraph find bug-4b33ab87 2&gt;&amp;1; htmlgraph find bug…</li>
+                            <li data-ts="2026-04-10T03:31:20Z" data-tool="Bash" data-success="true" data-event-id="evt-ca6ead0f">htmlgraph bug complete bug-d2d3fb3f 2&gt;&amp;1</li>
+                            <li data-ts="2026-04-10T03:34:02Z" data-tool="Agent" data-success="true" data-event-id="evt-ceb854b6">Two small bugs to close. Work in the main worktree at `/Users/shakes/DevProjects/htmlgraph`. Do NOT spawn sub-agents. Do…</li>
+                            <li data-ts="2026-04-10T03:37:02Z" data-tool="Bash" data-success="true" data-event-id="evt-f46764f5">htmlgraph find bug-f0961ed2 2&gt;&amp;1; htmlgraph find bug-50c7eed0 2&gt;&amp;1; echo &#34;---MODIFIED FILES---&#34;; git status --short 2&gt;&amp;1…</li>
+                            <li data-ts="2026-04-10T03:37:16Z" data-tool="Grep" data-success="true" data-event-id="evt-ae1bac1a">/Users/shakes/DevProjects/htmlgraph</li>
+                            <li data-ts="2026-04-10T03:37:20Z" data-tool="Grep" data-success="true" data-event-id="evt-e61332b0">/Users/shakes/DevProjects/htmlgraph</li>
+                            <li data-ts="2026-04-10T03:37:24Z" data-tool="Read" data-success="true" data-event-id="evt-3d099afb">/Users/shakes/DevProjects/htmlgraph/internal/db/claim_repo.go [90:140]</li>
+                            <li data-ts="2026-04-10T03:37:44Z" data-tool="Read" data-success="true" data-event-id="evt-99b29b7c">/Users/shakes/DevProjects/htmlgraph/internal/db/claim_repo.go [45:100]</li>
+                            <li data-ts="2026-04-10T03:38:05Z" data-tool="Grep" data-success="true" data-event-id="evt-7bffe81f">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph</li>
+                            <li data-ts="2026-04-10T03:38:08Z" data-tool="Grep" data-success="true" data-event-id="evt-39633975">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph</li>
+                            <li data-ts="2026-04-10T03:38:12Z" data-tool="Read" data-success="true" data-event-id="evt-239ac0dd">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/workitem.go [195:245]</li>
+                            <li data-ts="2026-04-10T03:38:21Z" data-tool="Read" data-success="true" data-event-id="evt-2e9acada">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/workitem.go [150:200]</li>
+                            <li data-ts="2026-04-10T03:38:27Z" data-tool="Grep" data-success="true" data-event-id="evt-a42bfe01">/Users/shakes/DevProjects/htmlgraph/internal/workitem</li>
+                            <li data-ts="2026-04-10T03:38:31Z" data-tool="Read" data-success="true" data-event-id="evt-f6e7cedc">/Users/shakes/DevProjects/htmlgraph/internal/workitem/collection.go [154:214]</li>
+                            <li data-ts="2026-04-10T03:38:40Z" data-tool="Grep" data-success="true" data-event-id="evt-c534e1f8">/Users/shakes/DevProjects/htmlgraph/internal/hooks/yolo_guard.go</li>
+                            <li data-ts="2026-04-10T03:38:44Z" data-tool="Read" data-success="true" data-event-id="evt-fdbec0c4">/Users/shakes/DevProjects/htmlgraph/internal/hooks/yolo_guard.go [65:165]</li>
+                            <li data-ts="2026-04-10T03:39:16Z" data-tool="Grep" data-success="true" data-event-id="evt-06acfd17">/Users/shakes/DevProjects/htmlgraph</li>
+                            <li data-ts="2026-04-10T03:39:37Z" data-tool="Grep" data-success="true" data-event-id="evt-a3da7d58">/Users/shakes/DevProjects/htmlgraph/plugin/skills/execute/SKILL.md</li>
+                            <li data-ts="2026-04-10T03:39:41Z" data-tool="Read" data-success="true" data-event-id="evt-f91bb444">/Users/shakes/DevProjects/htmlgraph/plugin/skills/execute/SKILL.md [145:185]</li>
+                            <li data-ts="2026-04-10T03:40:30Z" data-tool="Agent" data-success="true" data-event-id="evt-59acb0e7">Bug: bug-50c7eed0 — already in-progress. Claim with `htmlgraph bug start bug-50c7eed0` (idempotent).
+
+## Context
+
+The …</li>
+                            <li data-ts="2026-04-10T03:42:44Z" data-tool="Bash" data-success="true" data-event-id="evt-17607b70">htmlgraph bug list --status todo 2&gt;&amp;1 | head -10; echo &#34;---IN-PROGRESS---&#34;; htmlgraph bug list --status in-progress 2&gt;&amp;1…</li>
+                            <li data-ts="2026-04-10T03:43:58Z" data-tool="Bash" data-success="true" data-event-id="evt-066d0a64">git status --short 2&gt;&amp;1 | grep -vE &#39;^\s*M\s*\.htmlgraph/(bugs|features|plans|sessions|tracks)/&#39; | head -30; echo &#34;---DIF…</li>
+                            <li data-ts="2026-04-10T03:44:05Z" data-tool="Bash" data-success="true" data-event-id="evt-99cd9d28">which copilot 2&gt;/dev/null &amp;&amp; echo &#34;COPILOT AVAILABLE&#34; || echo &#34;COPILOT NOT FOUND&#34;</li>
+                            <li data-ts="2026-04-10T03:44:20Z" data-tool="Bash" data-success="true" data-event-id="evt-2e555ba8">copilot -p &#34;Stage these files only: internal/db/event_repo.go, internal/db/event_repo_test.go, cmd/htmlgraph/workitem_te…</li>
+                            <li data-ts="2026-04-10T03:45:53Z" data-tool="Bash" data-success="true" data-event-id="evt-b9f23f1e">git log --oneline -3 2&gt;&amp;1; echo &#34;---&#34;; git show --stat HEAD 2&gt;&amp;1 | tail -12</li>
+                            <li data-ts="2026-04-10T03:48:07Z" data-tool="Agent" data-success="true" data-event-id="evt-883027f1">Task: Deploy htmlgraph 0.53.0 from the main worktree at `/Users/shakes/DevProjects/htmlgraph`. Do NOT claim a work item.…</li>
+                            <li data-ts="2026-04-10T03:51:19Z" data-tool="Bash" data-success="true" data-event-id="evt-90a08ad5">gh run list --workflow=ci.yml --limit 2 2&gt;&amp;1; echo &#34;---&#34;; gh run list --workflow=release-go.yml --limit 2 2&gt;&amp;1</li>
+                            <li data-ts="2026-04-10T03:55:06Z" data-tool="Bash" data-success="true" data-event-id="evt-c1c6cc16">curl -sI http://localhost:8087/api/mode 2&gt;&amp;1 | head -1; echo &#34;---&#34;; lsof -i :8087 2&gt;&amp;1 | grep LISTEN</li>
+                            <li data-ts="2026-04-10T03:55:15Z" data-tool="Bash" data-success="true" data-event-id="evt-8c03e9dd">htmlgraph serve --port 8087 2&gt;&amp;1</li>
+                            <li data-ts="2026-04-10T03:55:21Z" data-tool="Bash" data-success="true" data-event-id="evt-79c36831">sleep 2 &amp;&amp; cat /private/tmp/claude-501/-Users-shakes-DevProjects-htmlgraph/4f9695aa-f3c1-4136-aa8b-5291ceeefc1b/tasks/ba…</li>
+                            <li data-ts="2026-04-10T03:55:25Z" data-tool="Bash" data-success="true" data-event-id="evt-b825b4c8">cat /private/tmp/claude-501/-Users-shakes-DevProjects-htmlgraph/4f9695aa-f3c1-4136-aa8b-5291ceeefc1b/tasks/ba4d1gbdi.out…</li>
+                            <li data-ts="2026-04-10T04:59:34Z" data-tool="Grep" data-success="true" data-event-id="evt-7767ec6a">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/dashboard/js/app.js</li>
+                            <li data-ts="2026-04-10T04:59:39Z" data-tool="Grep" data-success="true" data-event-id="evt-063cdcb5">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/dashboard/js/app.js</li>
+                            <li data-ts="2026-04-10T04:59:43Z" data-tool="Read" data-success="true" data-event-id="evt-f16db04a">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/dashboard/js/app.js [1210:1250]</li>
+                            <li data-ts="2026-04-10T04:59:50Z" data-tool="Read" data-success="true" data-event-id="evt-5b5b41d9">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/dashboard/js/app.js [1215:1230]</li>
+                            <li data-ts="2026-04-10T04:59:58Z" data-tool="Edit" data-success="true" data-event-id="evt-dcf4866b">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/dashboard/js/app.js</li>
+                            <li data-ts="2026-04-10T05:09:38Z" data-tool="Bash" data-success="true" data-event-id="evt-be6e800b">htmlgraph build 2&gt;&amp;1 | tail -3; echo &#34;---&#34;; lsof -i :8087 2&gt;&amp;1 | grep LISTEN | awk &#39;{print $2}&#39; | head -1 | xargs -I{} k…</li>
+                            <li data-ts="2026-04-10T05:09:42Z" data-tool="Bash" data-success="true" data-event-id="evt-766730e3">cat /private/tmp/claude-501/-Users-shakes-DevProjects-htmlgraph/4f9695aa-f3c1-4136-aa8b-5291ceeefc1b/tasks/b8pnnm6po.out…</li>
+                            <li data-ts="2026-04-10T05:11:59Z" data-tool="Grep" data-success="true" data-event-id="evt-83bdd237">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/dashboard</li>
+                            <li data-ts="2026-04-10T05:12:02Z" data-tool="Grep" data-success="true" data-event-id="evt-752b79a3">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/dashboard/index.html</li>
+                            <li data-ts="2026-04-10T05:12:10Z" data-tool="Edit" data-success="true" data-event-id="evt-3a89357d">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/dashboard/js/app.js</li>
+                            <li data-ts="2026-04-10T05:12:15Z" data-tool="Bash" data-success="true" data-event-id="evt-5439f363">htmlgraph build 2&gt;&amp;1 | tail -3; lsof -i :8087 2&gt;&amp;1 | grep LISTEN | awk &#39;{print $2}&#39; | head -1 | xargs -I{} kill {} 2&gt;&amp;1;…</li>
+                            <li data-ts="2026-04-10T07:10:52Z" data-tool="Bash" data-success="true" data-event-id="evt-dfe8435d">ls -la /Users/shakes/DevProjects/planbook/.htmlgraph/ 2&gt;&amp;1 | head -10; echo &#34;---DB QUERY---&#34;; sqlite3 /Users/shakes/DevP…</li>
+                            <li data-ts="2026-04-10T07:11:01Z" data-tool="Bash" data-success="true" data-event-id="evt-e29f9165">sqlite3 /Users/shakes/DevProjects/planbook/.htmlgraph/htmlgraph.db &#34;SELECT substr(session_id,1,8) as id, substr(title,1,…</li>
+                            <li data-ts="2026-04-10T07:11:05Z" data-tool="Bash" data-success="true" data-event-id="evt-602e2a48">sqlite3 /Users/shakes/DevProjects/planbook/.htmlgraph/htmlgraph.db &#34;.schema sessions&#34; 2&gt;&amp;1 | head -30</li>
+                            <li data-ts="2026-04-10T07:11:09Z" data-tool="Bash" data-success="true" data-event-id="evt-cdb71aba">sqlite3 /Users/shakes/DevProjects/planbook/.htmlgraph/htmlgraph.db &#34;SELECT substr(session_id,1,8), substr(last_user_quer…</li>
+                            <li data-ts="2026-04-10T07:11:29Z" data-tool="Bash" data-success="true" data-event-id="evt-5ce2d3ab">ls /Users/shakes/DevProjects/planbook/.htmlgraph/sessions/ 2&gt;&amp;1 | head; echo &#34;---COUNT---&#34;; ls /Users/shakes/DevProjects…</li>
+                            <li data-ts="2026-04-10T07:11:47Z" data-tool="Bash" data-success="true" data-event-id="evt-c6f7c14b">sqlite3 /Users/shakes/DevProjects/htmlgraph/.htmlgraph/htmlgraph.db &#34;SELECT substr(session_id,1,8), substr(last_user_que…</li>
+                            <li data-ts="2026-04-10T07:11:52Z" data-tool="Bash" data-success="true" data-event-id="evt-b2fb534f">sqlite3 /Users/shakes/DevProjects/planbook/.htmlgraph/htmlgraph.db &#34;SELECT COUNT(*) FROM sessions WHERE last_user_query …</li>
+                            <li data-ts="2026-04-10T07:13:02Z" data-tool="Bash" data-success="true" data-event-id="evt-8e197696">curl -s http://localhost:8087/p/1d70df8f/api/sessions 2&gt;&amp;1 | head -c 1500</li>
+                            <li data-ts="2026-04-10T07:13:36Z" data-tool="Bash" data-success="true" data-event-id="evt-c409438e">sqlite3 /Users/shakes/DevProjects/planbook/.htmlgraph/htmlgraph.db &#34;SELECT DISTINCT project_dir FROM sessions;&#34; 2&gt;&amp;1; ec…</li>
+                            <li data-ts="2026-04-10T07:14:11Z" data-tool="Read" data-success="true" data-event-id="evt-e6876da7">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/serve.go [1:31]</li>
+                            <li data-ts="2026-04-10T07:14:16Z" data-tool="Grep" data-success="true" data-event-id="evt-88005ada">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/serve.go</li>
+                            <li data-ts="2026-04-10T07:14:20Z" data-tool="Read" data-success="true" data-event-id="evt-8d397281">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/serve.go [55:75]</li>
+                            <li data-ts="2026-04-10T07:14:27Z" data-tool="Edit" data-success="true" data-event-id="evt-192c7dfe">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/serve.go</li>
+                            <li data-ts="2026-04-10T07:14:32Z" data-tool="Grep" data-success="true" data-event-id="evt-5ac33bef">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/dashboard/index.html</li>
+                            <li data-ts="2026-04-10T07:14:37Z" data-tool="Read" data-success="true" data-event-id="evt-4a6eb781">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/dashboard/index.html [15:30]</li>
+                            <li data-ts="2026-04-10T07:14:44Z" data-tool="Edit" data-success="true" data-event-id="evt-9394d987">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/dashboard/index.html</li>
+                            <li data-ts="2026-04-10T07:14:50Z" data-tool="Read" data-success="true" data-event-id="evt-f1578e30">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/dashboard/js/app.js [1115:1140]</li>
+                            <li data-ts="2026-04-10T07:14:57Z" data-tool="Edit" data-success="true" data-event-id="evt-25e8ed2b">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/dashboard/js/app.js</li>
+                            <li data-ts="2026-04-10T07:15:03Z" data-tool="Bash" data-success="true" data-event-id="evt-cb8e9095">htmlgraph build 2&gt;&amp;1 | tail -3; lsof -i :8087 2&gt;&amp;1 | grep LISTEN | awk &#39;{print $2}&#39; | head -1 | xargs -I{} kill {} 2&gt;&amp;1;…</li>
+                            <li data-ts="2026-04-10T07:15:23Z" data-tool="Bash" data-success="true" data-event-id="evt-8cfc8cbc">htmlgraph bug create &#34;Sessions list pollutes per-project view with ambient CWD-attributed sessions&#34; --track trk-cb36e595…</li>
+                            <li data-ts="2026-04-10T07:32:13Z" data-tool="Bash" data-success="true" data-event-id="evt-1328f801">curl -s http://localhost:8087/p/1d70df8f/api/mode 2&gt;&amp;1; echo; curl -s http://localhost:8087/p/1d70df8f/ 2&gt;&amp;1 | grep -i b…</li>
+                            <li data-ts="2026-04-10T07:32:20Z" data-tool="Bash" data-success="true" data-event-id="evt-dc6eec4c">curl -s http://localhost:8087/p/1d70df8f/js/app.js 2&gt;&amp;1 | grep -A2 &#34;brand-project&#34; | head -10</li>
+                            <li data-ts="2026-04-10T07:32:37Z" data-tool="Bash" data-success="true" data-event-id="evt-0ad81fcc">curl -s http://localhost:8087/api/mode 2&gt;&amp;1</li>
+                            <li data-ts="2026-04-10T07:32:43Z" data-tool="Bash" data-success="true" data-event-id="evt-9471b328">grep -n &#34;buildProjectUrl&#34; cmd/htmlgraph/dashboard/js/helpers.js | head -5</li>
+                            <li data-ts="2026-04-10T07:32:48Z" data-tool="Read" data-success="true" data-event-id="evt-3db73a75">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/dashboard/js/helpers.js [1:46]</li>
+                            <li data-ts="2026-04-10T07:32:54Z" data-tool="Edit" data-success="true" data-event-id="evt-b8596b18">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/dashboard/js/app.js</li>
+                            <li data-ts="2026-04-10T07:32:58Z" data-tool="Grep" data-success="true" data-event-id="evt-a6de9563">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/dashboard/js/app.js</li>
+                            <li data-ts="2026-04-10T07:33:07Z" data-tool="Bash" data-success="true" data-event-id="evt-5a2c1edd">htmlgraph build 2&gt;&amp;1 | tail -3; lsof -i :8087 2&gt;&amp;1 | grep LISTEN | awk &#39;{print $2}&#39; | head -1 | xargs -I{} kill {} 2&gt;&amp;1;…</li>
+                            <li data-ts="2026-04-10T07:45:39Z" data-tool="Grep" data-success="true" data-event-id="evt-915eb581">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/dashboard/index.html</li>
+                            <li data-ts="2026-04-10T07:45:45Z" data-tool="Read" data-success="true" data-event-id="evt-a3929c98">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/dashboard/index.html [34:84]</li>
+                            <li data-ts="2026-04-10T07:46:05Z" data-tool="Edit" data-success="true" data-event-id="evt-5db856c9">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/dashboard/index.html</li>
+                            <li data-ts="2026-04-10T07:46:11Z" data-tool="Bash" data-success="true" data-event-id="evt-63da99b1">htmlgraph build 2&gt;&amp;1 | tail -3; lsof -i :8087 2&gt;&amp;1 | grep LISTEN | awk &#39;{print $2}&#39; | head -1 | xargs -I{} kill {} 2&gt;&amp;1;…</li>
+                            <li data-ts="2026-04-10T07:52:46Z" data-tool="Bash" data-success="true" data-event-id="evt-26437ef8">htmlgraph bug create &#34;Activity feed feature badges show raw IDs instead of titles&#34; --track trk-cb36e595 --description &#34;O…</li>
+                            <li data-ts="2026-04-10T07:52:52Z" data-tool="Bash" data-success="true" data-event-id="evt-8a9b49ff">htmlgraph bug start bug-129042a4 2&gt;&amp;1; grep -n &#34;feature-badge\|FEAT-\|featureBadge\|badge.*feat&#34; cmd/htmlgraph/dashboard…</li>
+                            <li data-ts="2026-04-10T07:52:57Z" data-tool="Read" data-success="true" data-event-id="evt-2a753d46">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/dashboard/components/event-tree.js [180:240]</li>
+                            <li data-ts="2026-04-10T07:53:07Z" data-tool="Grep" data-success="true" data-event-id="evt-3ef9c4fb">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/dashboard/components/event-tree.js</li>
+                            <li data-ts="2026-04-10T07:53:10Z" data-tool="Read" data-success="true" data-event-id="evt-1d14224f">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/dashboard/components/event-tree.js [75:100]</li>
+                            <li data-ts="2026-04-10T07:53:18Z" data-tool="Grep" data-success="true" data-event-id="evt-65e5058e">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/dashboard</li>
+                            <li data-ts="2026-04-10T07:53:22Z" data-tool="Bash" data-success="true" data-event-id="evt-3fc09e49">curl -s http://localhost:8087/p/1d70df8f/api/features 2&gt;&amp;1 | head -c 500</li>
+                            <li data-ts="2026-04-10T07:53:42Z" data-tool="Grep" data-success="true" data-event-id="evt-8d1a20a1">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph</li>
+                            <li data-ts="2026-04-10T07:53:49Z" data-tool="Grep" data-success="true" data-event-id="evt-7c0b3f87">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph</li>
+                            <li data-ts="2026-04-10T07:53:55Z" data-tool="Grep" data-success="true" data-event-id="evt-461b38a9">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/api.go</li>
+                            <li data-ts="2026-04-10T07:54:14Z" data-tool="Bash" data-success="true" data-event-id="evt-a88b55f9">sqlite3 /Users/shakes/DevProjects/planbook/.htmlgraph/htmlgraph.db &#34;SELECT COUNT(*) FROM features;&#34; 2&gt;&amp;1; echo &#34;---&#34;; sq…</li>
+                            <li data-ts="2026-04-10T07:54:49Z" data-tool="Bash" data-success="true" data-event-id="evt-1375d102">sqlite3 /Users/shakes/DevProjects/planbook/.htmlgraph/htmlgraph.db &#34;SELECT DISTINCT feature_id FROM agent_events WHERE f…</li>
+                            <li data-ts="2026-04-10T07:55:21Z" data-tool="Edit" data-success="true" data-event-id="evt-97a9d739">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/dashboard/components/event-tree.js</li>
+                            <li data-ts="2026-04-10T07:55:33Z" data-tool="Bash" data-success="true" data-event-id="evt-ef2ef345">htmlgraph bug create &#34;Feature create stores id as title in some code path&#34; --track trk-cb36e595 --description &#34;Observed …</li>
+                            <li data-ts="2026-04-10T07:55:39Z" data-tool="Bash" data-success="true" data-event-id="evt-33b74a28">htmlgraph build 2&gt;&amp;1 | tail -3; lsof -i :8087 2&gt;&amp;1 | grep LISTEN | awk &#39;{print $2}&#39; | head -1 | xargs -I{} kill {} 2&gt;&amp;1;…</li>
+                            <li data-ts="2026-04-10T07:55:45Z" data-tool="Bash" data-success="true" data-event-id="evt-391f0ba7">htmlgraph bug complete bug-129042a4 2&gt;&amp;1</li>
+                            <li data-ts="2026-04-10T07:56:40Z" data-tool="Bash" data-success="true" data-event-id="evt-df5f8bbe">htmlgraph bug start bug-7f4a1a9c 2&gt;&amp;1</li>
+                            <li data-ts="2026-04-10T07:57:18Z" data-tool="Agent" data-success="true" data-event-id="evt-1330c2f5">Bug: bug-7f4a1a9c — &#34;Feature create stores id as title in some code path&#34;
+
+Claim: `htmlgraph bug start bug-7f4a1a9c` (…</li>
+                            <li data-ts="2026-04-10T08:05:16Z" data-tool="Bash" data-success="true" data-event-id="evt-9ca4a143">echo &#34;=== planbook directory creation ===&#34;; stat -f &#34;%SB  %N&#34; /Users/shakes/DevProjects/planbook /Users/shakes/DevProjec…</li>
+                            <li data-ts="2026-04-10T08:05:22Z" data-tool="Bash" data-success="true" data-event-id="evt-63dc8056">sqlite3 /Users/shakes/DevProjects/planbook/.htmlgraph/htmlgraph.db &#34;SELECT substr(session_id,1,8), substr(last_user_quer…</li>
+                            <li data-ts="2026-04-10T08:05:39Z" data-tool="Grep" data-success="true" data-event-id="evt-1f63141d">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/api.go</li>
+                            <li data-ts="2026-04-10T08:05:44Z" data-tool="Read" data-success="true" data-event-id="evt-9025680d">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/api.go [110:165]</li>
+                            <li data-ts="2026-04-10T08:07:14Z" data-tool="ToolSearch" data-success="true" data-event-id="evt-0a7c1b1f">select:TaskStop</li>
+                            <li data-ts="2026-04-10T08:07:18Z" data-tool="TaskStop" data-success="true" data-event-id="evt-15525180">{&#34;task_id&#34;:&#34;aef810532e8dad156&#34;}</li>
+                            <li data-ts="2026-04-10T08:07:23Z" data-tool="Grep" data-success="true" data-event-id="evt-06c380ea">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph</li>
+                            <li data-ts="2026-04-10T08:07:43Z" data-tool="Edit" data-success="true" data-event-id="evt-07481d15">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/api.go</li>
+                            <li data-ts="2026-04-10T08:07:50Z" data-tool="Edit" data-success="true" data-event-id="evt-e1f9bbf5">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/serve.go</li>
+                            <li data-ts="2026-04-10T08:07:56Z" data-tool="Bash" data-success="true" data-event-id="evt-c7cae213">grep -n &#34;projectDir&#34; cmd/htmlgraph/serve.go | head -10</li>
+                            <li data-ts="2026-04-10T08:08:00Z" data-tool="Bash" data-success="true" data-event-id="evt-a7c455f7">grep -n &#34;serve_global_test\|sessionsHandler&#34; cmd/htmlgraph/serve_global_proxy_test.go cmd/htmlgraph/api.go cmd/htmlgraph…</li>
+                            <li data-ts="2026-04-10T08:08:07Z" data-tool="Bash" data-success="true" data-event-id="evt-12c4c6a6">go build ./cmd/htmlgraph 2&gt;&amp;1 | tail -10; echo &#34;---VET---&#34;; go vet ./cmd/htmlgraph 2&gt;&amp;1 | tail -5</li>
+                            <li data-ts="2026-04-10T08:08:15Z" data-tool="Bash" data-success="true" data-event-id="evt-1a655ac2">htmlgraph build 2&gt;&amp;1 | tail -3; lsof -i :8087 2&gt;&amp;1 | grep LISTEN | awk &#39;{print $2}&#39; | head -1 | xargs -I{} kill {} 2&gt;&amp;1;…</li>
+                            <li data-ts="2026-04-10T08:08:21Z" data-tool="Bash" data-success="true" data-event-id="evt-aea2a8b1">curl -s &#34;http://localhost:8087/p/1d70df8f/api/sessions&#34; 2&gt;&amp;1 | head -c 600; echo; echo &#34;---&#34;; curl -s &#34;http://localhost:…</li>
+                            <li data-ts="2026-04-10T08:08:56Z" data-tool="Grep" data-success="true" data-event-id="evt-9ee3ff0a">/Users/shakes/DevProjects/htmlgraph/internal/db</li>
+                            <li data-ts="2026-04-10T08:09:02Z" data-tool="Read" data-success="true" data-event-id="evt-3e63437d">/Users/shakes/DevProjects/htmlgraph/internal/db/claim_repo.go [476:506]</li>
+                            <li data-ts="2026-04-10T08:09:19Z" data-tool="Grep" data-success="true" data-event-id="evt-7c539066">/Users/shakes/DevProjects/htmlgraph/internal/db/schema.go</li>
+                            <li data-ts="2026-04-10T08:10:03Z" data-tool="Edit" data-success="true" data-event-id="evt-d84b6aae">/Users/shakes/DevProjects/htmlgraph/internal/db/claim_repo.go</li>
+                            <li data-ts="2026-04-10T08:10:09Z" data-tool="Bash" data-success="true" data-event-id="evt-e50f388d">sqlite3 /Users/shakes/DevProjects/planbook/.htmlgraph/htmlgraph.db &#34;UPDATE features SET title = &#39;&#39; WHERE title = id;&#34; 2&gt;…</li>
+                            <li data-ts="2026-04-10T08:10:24Z" data-tool="Bash" data-success="true" data-event-id="evt-b2d7ce5a">sqlite3 /Users/shakes/DevProjects/planbook/.htmlgraph/htmlgraph.db &#34;SELECT id, title FROM features WHERE id = &#39;feat-c339…</li>
+                            <li data-ts="2026-04-10T08:10:31Z" data-tool="Bash" data-success="true" data-event-id="evt-bfeaf939">ls /Users/shakes/DevProjects/planbook/.htmlgraph/features/feat-c3392410* 2&gt;&amp;1; echo &#34;---&#34;; grep -o &#39;&lt;title&gt;[^&lt;]*&lt;/title&gt;…</li>
+                            <li data-ts="2026-04-10T08:10:37Z" data-tool="Bash" data-success="true" data-event-id="evt-1b1e33a9">curl -s http://localhost:8087/p/1d70df8f/api/features 2&gt;&amp;1 | head -c 1200</li>
+                            <li data-ts="2026-04-10T08:11:22Z" data-tool="Bash" data-success="true" data-event-id="evt-27c50043">grep -rn &#34;INSERT.*INTO features\|INSERT OR REPLACE INTO features\|UPSERT.*features&#34; cmd/ internal/ 2&gt;&amp;1 | grep -v _test.…</li>
+                            <li data-ts="2026-04-10T08:11:28Z" data-tool="Read" data-success="true" data-event-id="evt-8ad9a76d">/Users/shakes/DevProjects/htmlgraph/internal/db/feature_repo.go [25:95]</li>
+                            <li data-ts="2026-04-10T08:11:37Z" data-tool="Grep" data-success="true" data-event-id="evt-8fa12fe0">/Users/shakes/DevProjects/htmlgraph</li>
+                            <li data-ts="2026-04-10T08:12:00Z" data-tool="Read" data-success="true" data-event-id="evt-061d60d6">/Users/shakes/DevProjects/htmlgraph/internal/workitem/features.go [128:140]</li>
+                            <li data-ts="2026-04-10T08:12:06Z" data-tool="Edit" data-success="true" data-event-id="evt-a4457ba5">/Users/shakes/DevProjects/htmlgraph/internal/workitem/features.go</li>
+                            <li data-ts="2026-04-10T08:12:11Z" data-tool="Read" data-success="true" data-event-id="evt-7e5b0e91">/Users/shakes/DevProjects/htmlgraph/internal/workitem/bugs.go [138:146]</li>
+                            <li data-ts="2026-04-10T08:12:17Z" data-tool="Edit" data-success="true" data-event-id="evt-57d148af">/Users/shakes/DevProjects/htmlgraph/internal/workitem/bugs.go</li>
+                            <li data-ts="2026-04-10T08:12:22Z" data-tool="Edit" data-success="true" data-event-id="evt-50a134d9">/Users/shakes/DevProjects/htmlgraph/internal/workitem/spikes.go</li>
+                            <li data-ts="2026-04-10T08:12:29Z" data-tool="Read" data-success="true" data-event-id="evt-c0ed08fd">/Users/shakes/DevProjects/htmlgraph/internal/workitem/spikes.go [140:150]</li>
+                            <li data-ts="2026-04-10T08:12:34Z" data-tool="Edit" data-success="true" data-event-id="evt-bf552cc8">/Users/shakes/DevProjects/htmlgraph/internal/workitem/spikes.go</li>
+                            <li data-ts="2026-04-10T08:12:38Z" data-tool="Read" data-success="true" data-event-id="evt-145c7a78">/Users/shakes/DevProjects/htmlgraph/internal/workitem/plans.go [100:115]</li>
+                            <li data-ts="2026-04-10T08:12:43Z" data-tool="Edit" data-success="true" data-event-id="evt-ac1cafbd">/Users/shakes/DevProjects/htmlgraph/internal/workitem/plans.go</li>
+                            <li data-ts="2026-04-10T08:12:50Z" data-tool="Bash" data-success="true" data-event-id="evt-4efed98b">go build ./... 2&gt;&amp;1 | tail -5; echo &#34;---VET---&#34;; go vet ./... 2&gt;&amp;1 | tail -5; echo &#34;---TEST---&#34;; go test ./internal/db/ …</li>
+                            <li data-ts="2026-04-10T08:14:12Z" data-tool="Bash" data-success="true" data-event-id="evt-c26c0275">htmlgraph build 2&gt;&amp;1 | tail -3; lsof -i :8087 2&gt;&amp;1 | grep LISTEN | awk &#39;{print $2}&#39; | head -1 | xargs -I{} kill {} 2&gt;&amp;1;…</li>
+                            <li data-ts="2026-04-10T08:14:23Z" data-tool="Bash" data-success="true" data-event-id="evt-eecc4d84">htmlgraph bug complete bug-7f4a1a9c 2&gt;&amp;1</li>
+                            <li data-ts="2026-04-10T08:14:54Z" data-tool="Bash" data-success="true" data-event-id="evt-d6ae4ccd">htmlgraph bug create &#34;Session ingest writes rows with empty project_dir, pollutes every project DB&#34; --track trk-cb36e595…</li>
+                            <li data-ts="2026-04-10T08:25:16Z" data-tool="Bash" data-success="true" data-event-id="evt-8221dd4a">git status --short 2&gt;&amp;1 | grep -vE &#39;^\s*M\s*\.htmlgraph/(bugs|features|plans|sessions|tracks)/&#39; | head -30; echo &#34;---DIF…</li>
+                            <li data-ts="2026-04-10T08:25:23Z" data-tool="Bash" data-success="true" data-event-id="evt-27e937d8">which copilot 2&gt;/dev/null &amp;&amp; echo &#34;COPILOT AVAILABLE&#34; || echo &#34;COPILOT NOT FOUND&#34;</li>
+                            <li data-ts="2026-04-10T08:26:00Z" data-tool="Bash" data-success="true" data-event-id="evt-1a6c4360">copilot -p &#34;Stage these files only: cmd/htmlgraph/api.go, cmd/htmlgraph/serve.go, cmd/htmlgraph/dashboard/components/eve…</li>
+                            <li data-ts="2026-04-10T08:28:10Z" data-tool="Bash" data-success="true" data-event-id="evt-542bbe07">tail -30 /private/tmp/claude-501/-Users-shakes-DevProjects-htmlgraph/4f9695aa-f3c1-4136-aa8b-5291ceeefc1b/tasks/b2h5roa1…</li>
+                            <li data-ts="2026-04-10T08:28:15Z" data-tool="Bash" data-success="true" data-event-id="evt-39c8a0ff">git log --oneline -3 2&gt;&amp;1</li>
+                            <li data-ts="2026-04-10T08:40:44Z" data-tool="Bash" data-success="true" data-event-id="evt-3d25ce16">tail -20 /private/tmp/claude-501/-Users-shakes-DevProjects-htmlgraph/4f9695aa-f3c1-4136-aa8b-5291ceeefc1b/tasks/b2h5roa1…</li>
+                            <li data-ts="2026-04-10T08:41:23Z" data-tool="Agent" data-success="true" data-event-id="evt-58afc431">Bug: bug-a52d5bf9 — &#34;Session ingest writes rows with empty project_dir, pollutes every project DB&#34;
+
+Claim: `htmlgraph …</li>
+                            <li data-ts="2026-04-10T08:43:20Z" data-tool="Bash" data-success="true" data-event-id="evt-4508fa7b">git log --oneline -3 2&gt;&amp;1; echo &#34;---&#34;; tail -5 /private/tmp/claude-501/-Users-shakes-DevProjects-htmlgraph/4f9695aa-f3c1…</li>
+                            <li data-ts="2026-04-10T08:43:28Z" data-tool="Bash" data-success="true" data-event-id="evt-f1acc37d">ps aux | grep -E &#34;copilot|node&#34; | grep -v grep | head -5; echo &#34;---wc output---&#34;; wc -c /private/tmp/claude-501/-Users-s…</li>
+                            <li data-ts="2026-04-10T08:43:39Z" data-tool="Bash" data-success="true" data-event-id="evt-2ccfbb1f">kill 78070 2&gt;&amp;1; sleep 1; ps -p 78070 2&gt;&amp;1 | tail -1</li>
+                            <li data-ts="2026-04-10T08:46:32Z" data-tool="Grep" data-success="true" data-event-id="evt-2f1af34b">/Users/shakes/DevProjects/htmlgraph/internal/ingest</li>
+                            <li data-ts="2026-04-10T08:46:36Z" data-tool="Read" data-success="true" data-event-id="evt-a45ad69d">/Users/shakes/DevProjects/htmlgraph/internal/ingest/discover.go [20:80]</li>
+                            <li data-ts="2026-04-10T08:46:55Z" data-tool="Edit" data-success="true" data-event-id="evt-ad9a8f1f">/Users/shakes/DevProjects/htmlgraph/internal/ingest/discover.go</li>
+                            <li data-ts="2026-04-10T08:47:12Z" data-tool="Grep" data-success="true" data-event-id="evt-7d0c07a5">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/ingest.go</li>
+                            <li data-ts="2026-04-10T08:47:16Z" data-tool="Read" data-success="true" data-event-id="evt-314a0ced">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/ingest.go [176:201]</li>
+                            <li data-ts="2026-04-10T08:47:21Z" data-tool="Read" data-success="true" data-event-id="evt-affa7a06">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/ingest.go [340:375]</li>
+                            <li data-ts="2026-04-10T08:47:27Z" data-tool="Edit" data-success="true" data-event-id="evt-0835c9c5">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/ingest.go</li>
+                            <li data-ts="2026-04-10T08:47:45Z" data-tool="Edit" data-success="true" data-event-id="evt-054673ba">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/ingest.go</li>
+                            <li data-ts="2026-04-10T08:47:50Z" data-tool="Bash" data-success="true" data-event-id="evt-36bec96f">grep -n &#34;^import\|\&#34;strings\&#34;\|\&#34;path/filepath\&#34;&#34; cmd/htmlgraph/ingest.go | head -10</li>
+                            <li data-ts="2026-04-10T08:47:54Z" data-tool="Bash" data-success="true" data-event-id="evt-bc25deb2">go build ./... 2&gt;&amp;1 | tail -10</li>
+                            <li data-ts="2026-04-10T08:48:00Z" data-tool="Read" data-success="true" data-event-id="evt-5c492323">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/api_ingest.go [110:125]</li>
+                            <li data-ts="2026-04-10T08:48:07Z" data-tool="Edit" data-success="true" data-event-id="evt-7cb7c610">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/api_ingest.go</li>
+                            <li data-ts="2026-04-10T08:48:15Z" data-tool="Read" data-success="true" data-event-id="evt-1814b9f4">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/serve.go [295:315]</li>
+                            <li data-ts="2026-04-10T08:48:20Z" data-tool="Edit" data-success="true" data-event-id="evt-4271b034">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/serve.go</li>
+                            <li data-ts="2026-04-10T08:48:25Z" data-tool="Bash" data-success="true" data-event-id="evt-1e1d6b2e">go build ./... 2&gt;&amp;1 | tail -10; echo &#34;---VET---&#34;; go vet ./... 2&gt;&amp;1 | tail -5</li>
+                            <li data-ts="2026-04-10T08:48:32Z" data-tool="Bash" data-success="true" data-event-id="evt-2eabc49c">go test ./internal/ingest/ ./cmd/htmlgraph/ -count=1 2&gt;&amp;1 | tail -15</li>
+                            <li data-ts="2026-04-10T08:49:49Z" data-tool="Bash" data-success="true" data-event-id="evt-d1ffa743">echo &#34;=== BEFORE ===&#34;; sqlite3 /Users/shakes/DevProjects/planbook/.htmlgraph/htmlgraph.db &#34;SELECT COUNT(*) FROM sessions…</li>
+                            <li data-ts="2026-04-10T08:49:57Z" data-tool="Bash" data-success="true" data-event-id="evt-b1efa2f0">htmlgraph build 2&gt;&amp;1 | tail -3; lsof -i :8087 2&gt;&amp;1 | grep LISTEN | awk &#39;{print $2}&#39; | head -1 | xargs -I{} kill {} 2&gt;&amp;1;…</li>
+                            <li data-ts="2026-04-10T08:50:12Z" data-tool="Grep" data-success="true" data-event-id="evt-67c32e6f">/Users/shakes/DevProjects/htmlgraph/internal/hooks</li>
+                            <li data-ts="2026-04-10T08:50:17Z" data-tool="Grep" data-success="true" data-event-id="evt-4c174989">/Users/shakes/DevProjects/htmlgraph/internal/hooks/pretooluse.go</li>
+                            <li data-ts="2026-04-10T08:50:22Z" data-tool="Grep" data-success="true" data-event-id="evt-dda369f5">/Users/shakes/DevProjects/htmlgraph/internal/hooks/pretooluse.go</li>
+                            <li data-ts="2026-04-10T08:50:26Z" data-tool="Grep" data-success="true" data-event-id="evt-94f0de02">/Users/shakes/DevProjects/htmlgraph/internal/hooks/runner.go</li>
+                            <li data-ts="2026-04-10T08:50:31Z" data-tool="Read" data-success="true" data-event-id="evt-8d4ecee6">/Users/shakes/DevProjects/htmlgraph/internal/hooks/runner.go [65:95]</li>
+                            <li data-ts="2026-04-10T08:51:12Z" data-tool="Write" data-success="true" data-event-id="evt-50ae54ef">/Users/shakes/.claude/projects/-Users-shakes-DevProjects-htmlgraph/memory/feedback_commit_workarounds.md</li>
+                            <li data-ts="2026-04-10T08:51:16Z" data-tool="Read" data-success="true" data-event-id="evt-34d11e73">/Users/shakes/.claude/projects/-Users-shakes-DevProjects-htmlgraph/memory/MEMORY.md [1:31]</li>
+                            <li data-ts="2026-04-10T08:51:23Z" data-tool="Edit" data-success="true" data-event-id="evt-f9659b4d">/Users/shakes/.claude/projects/-Users-shakes-DevProjects-htmlgraph/memory/MEMORY.md</li>
+                            <li data-ts="2026-04-10T08:51:37Z" data-tool="Bash" data-success="true" data-event-id="evt-85d23ecb">ls /Users/shakes/DevProjects/planbook/.htmlgraph/sessions/ 2&gt;&amp;1; echo &#34;---COUNT---&#34;; ls /Users/shakes/DevProjects/planbo…</li>
+                            <li data-ts="2026-04-10T08:51:49Z" data-tool="Bash" data-success="true" data-event-id="evt-ea470db7">ls /Users/shakes/DevProjects/htmlgraph/.htmlgraph/sessions/*.html 2&gt;&amp;1 | wc -l; echo &#34;---&#34;; sqlite3 /Users/shakes/DevPro…</li>
+                            <li data-ts="2026-04-10T08:51:59Z" data-tool="Grep" data-success="true" data-event-id="evt-5628dde8">/Users/shakes/DevProjects/htmlgraph</li>
+                            <li data-ts="2026-04-10T08:52:04Z" data-tool="Bash" data-success="true" data-event-id="evt-20649244">grep -n &#34;project_dir\|ProjectDir\|sessions/.*html\|func.*Write&#34; internal/hooks/session_html.go 2&gt;&amp;1 | head -20</li>
+                            <li data-ts="2026-04-10T08:52:08Z" data-tool="Bash" data-success="true" data-event-id="evt-fc6eb6b2">head -60 internal/hooks/session_html.go 2&gt;&amp;1</li>
+                            <li data-ts="2026-04-10T08:52:37Z" data-tool="Bash" data-success="true" data-event-id="evt-ae518cc7">echo &#34;=== planbook session HTMLs ===&#34;; ls /Users/shakes/DevProjects/planbook/.htmlgraph/sessions/ 2&gt;&amp;1; echo; echo &#34;=== …</li>
+                            <li data-ts="2026-04-10T09:16:57Z" data-tool="Skill" data-success="true" data-event-id="evt-069d2d41">{&#34;args&#34;:&#34;trk-cb36e595\n\nTopic: Make HTML the canonical store for sessions via live-append model, with SQLite as a rebuildable read index.\n\n# Why this work matters\n\nSessions are currently the one …</li>
+                            <li data-ts="2026-04-10T09:17:10Z" data-tool="Bash" data-success="true" data-event-id="evt-a98a344f">find .htmlgraph/plans/ -name &#34;plan-*.yaml&#34; -mmin -5 2&gt;&amp;1; echo &#34;---&#34;; htmlgraph feature create &#34;Plan: Session HTML canon…</li>
+                            <li data-ts="2026-04-10T09:17:22Z" data-tool="Bash" data-success="true" data-event-id="evt-503aea6e">htmlgraph plan create-yaml &#34;Session HTML canonical store via live-append&#34; --track trk-cb36e595 --description &#34;Migrate se…</li>
+                            <li data-ts="2026-04-10T09:17:56Z" data-tool="Agent" data-success="true" data-event-id="evt-ecce7480">Research task for plan-c52295f6 (Session HTML canonical store via live-append).
+
+Do NOT claim a work item. Read-only. Re…</li>
+                            <li data-ts="2026-04-10T09:18:17Z" data-tool="Agent" data-success="true" data-event-id="evt-20296f37">Research task for plan-c52295f6. Read-only. Do NOT claim a work item. Return in under 400 words.
+
+## Goal
+
+Check if ther…</li>
+                            <li data-ts="2026-04-10T09:19:03Z" data-tool="Write" data-success="true" data-event-id="evt-8e0e4a0d">/tmp/commit-msg-session-fixes.txt</li>
+                            <li data-ts="2026-04-10T09:19:14Z" data-tool="Bash" data-success="true" data-event-id="evt-99c1812b">git add cmd/htmlgraph/api.go cmd/htmlgraph/api_ingest.go cmd/htmlgraph/ingest.go cmd/htmlgraph/serve.go cmd/htmlgraph/da…</li>
+                            <li data-ts="2026-04-10T09:26:01Z" data-tool="Bash" data-success="true" data-event-id="evt-d234867b">htmlgraph plan delete plan-c52295f6 2&gt;&amp;1; htmlgraph feature delete feat-e7670adb 2&gt;&amp;1</li>
+                            <li data-ts="2026-04-10T09:26:06Z" data-tool="Bash" data-success="true" data-event-id="evt-0d819caf">htmlgraph find plan-c52295f6 2&gt;&amp;1; echo &#34;---&#34;; ls .htmlgraph/plans/plan-c52295f6* 2&gt;&amp;1</li>
+                            <li data-ts="2026-04-10T09:26:14Z" data-tool="Bash" data-success="true" data-event-id="evt-bac8e970">rm .htmlgraph/plans/plan-c52295f6.yaml 2&gt;&amp;1; htmlgraph feature create &#34;Plan: Close session HTML canonical gaps&#34; --track …</li>
+                            <li data-ts="2026-04-10T09:26:24Z" data-tool="Bash" data-success="true" data-event-id="evt-27fbe515">htmlgraph feature start feat-a51649b2 2&gt;&amp;1; htmlgraph plan create-yaml &#34;Close session HTML canonical gaps&#34; --track trk-9…</li>
+                            <li data-ts="2026-04-10T09:29:58Z" data-tool="Write" data-success="true" data-event-id="evt-72a363a4">/tmp/build_plan_43659c92.py</li>
+                            <li data-ts="2026-04-10T09:30:04Z" data-tool="Bash" data-success="true" data-event-id="evt-bbd5cd0d">uv run --with pyyaml python3 /tmp/build_plan_43659c92.py 2&gt;&amp;1 &amp;&amp; htmlgraph plan rewrite-yaml plan-43659c92 --file /tmp/p…</li>
+                            <li data-ts="2026-04-10T09:30:32Z" data-tool="Agent" data-success="true" data-event-id="evt-2f96108c">Design review of `.htmlgraph/plans/plan-43659c92.yaml` — &#34;Close session HTML canonical gaps&#34;. Do NOT claim a work item…</li>
+                            <li data-ts="2026-04-10T09:31:10Z" data-tool="Agent" data-success="true" data-event-id="evt-7d4c3885">Feasibility review of `.htmlgraph/plans/plan-43659c92.yaml` — &#34;Close session HTML canonical gaps&#34;. Do NOT claim a work…</li>
+                            <li data-ts="2026-04-10T09:36:15Z" data-tool="Write" data-success="true" data-event-id="evt-2f2fffd8">/tmp/build_plan_43659c92_v2.py</li>
+                            <li data-ts="2026-04-10T09:36:22Z" data-tool="Bash" data-success="true" data-event-id="evt-bf17b102">uv run --with pyyaml python3 /tmp/build_plan_43659c92_v2.py 2&gt;&amp;1 &amp;&amp; htmlgraph plan rewrite-yaml plan-43659c92 --file /tm…</li>
+                            <li data-ts="2026-04-10T09:45:05Z" data-tool="Agent" data-success="true" data-event-id="evt-11610e5b">Two small, purely mechanical refactors that close load-bearing errors in plan-43659c92 before it goes to review. Do NOT …</li>
+                            <li data-ts="2026-04-10T09:46:49Z" data-tool="Bash" data-success="true" data-event-id="evt-1691ec75">git status --short 2&gt;&amp;1 | grep -E &#39;internal/(hooks|db)/&#39; | head -20; echo &#34;---BUILD---&#34;; go build ./... 2&gt;&amp;1 | tail -15</li>
+                            <li data-ts="2026-04-10T09:46:59Z" data-tool="Read" data-success="true" data-event-id="evt-a90605ca">/Users/shakes/DevProjects/htmlgraph/internal/hooks/pretooluse.go [175:187]</li>
+                            <li data-ts="2026-04-10T09:47:04Z" data-tool="Edit" data-success="true" data-event-id="evt-47226a77">/Users/shakes/DevProjects/htmlgraph/internal/hooks/pretooluse.go</li>
+                            <li data-ts="2026-04-10T09:47:09Z" data-tool="Bash" data-success="true" data-event-id="evt-f0e123da">go build ./... 2&gt;&amp;1 | tail -15; echo &#34;---&#34;; git diff internal/db/schema.go 2&gt;&amp;1 | head -20</li>
+                            <li data-ts="2026-04-10T09:47:18Z" data-tool="Bash" data-success="true" data-event-id="evt-9896593f">grep -n &#34;ALTER TABLE&#34; internal/db/schema.go | head -10</li>
+                            <li data-ts="2026-04-10T09:47:23Z" data-tool="Edit" data-success="true" data-event-id="evt-473ef435">/Users/shakes/DevProjects/htmlgraph/internal/db/schema.go</li>
+                            <li data-ts="2026-04-10T09:47:27Z" data-tool="Read" data-success="true" data-event-id="evt-1444ff2f">/Users/shakes/DevProjects/htmlgraph/internal/db/schema.go [38:58]</li>
+                            <li data-ts="2026-04-10T09:47:33Z" data-tool="Edit" data-success="true" data-event-id="evt-88db5191">/Users/shakes/DevProjects/htmlgraph/internal/db/schema.go</li>
+                            <li data-ts="2026-04-10T09:47:38Z" data-tool="Bash" data-success="true" data-event-id="evt-b2b5992d">go build ./... 2&gt;&amp;1 | tail -5; echo &#34;---VET---&#34;; go vet ./... 2&gt;&amp;1 | tail -5; echo &#34;---TEST---&#34;; go test ./internal/hook…</li>
+                            <li data-ts="2026-04-10T09:48:53Z" data-tool="Bash" data-success="true" data-event-id="evt-70e87bee">grep -n &#34;summariseInput&#34; internal/hooks/metadata_capture_test.go 2&gt;&amp;1</li>
+                            <li data-ts="2026-04-10T09:48:58Z" data-tool="Read" data-success="true" data-event-id="evt-1bf3b9ec">/Users/shakes/DevProjects/htmlgraph/internal/hooks/metadata_capture_test.go [68:78]</li>
+                            <li data-ts="2026-04-10T09:49:04Z" data-tool="Edit" data-success="true" data-event-id="evt-c281eb83">/Users/shakes/DevProjects/htmlgraph/internal/hooks/metadata_capture_test.go</li>
+                            <li data-ts="2026-04-10T09:49:10Z" data-tool="Bash" data-success="true" data-event-id="evt-86e3edee">grep -rn &#34;summariseInput\|createSessionHTML\|appendEventToSessionHTML\|finalizeSessionHTML\|sessionEvent&#34; internal/ cmd/…</li>
+                            <li data-ts="2026-04-10T09:49:25Z" data-tool="Bash" data-success="true" data-event-id="evt-cde7be2b">grep -rn &#34;\bsessionEvent\b\|\bsummariseInput\b\|\bcreateSessionHTML\b\|\bappendEventToSessionHTML\b\|\bfinalizeSessionHT…</li>
+                            <li data-ts="2026-04-10T09:49:31Z" data-tool="Bash" data-success="true" data-event-id="evt-783714c8">go build ./... 2&gt;&amp;1 | tail -5; echo &#34;---VET---&#34;; go vet ./... 2&gt;&amp;1 | tail -5; echo &#34;---TEST---&#34;; go test ./... 2&gt;&amp;1 | ta…</li>
+                            <li data-ts="2026-04-10T09:49:59Z" data-tool="Write" data-success="true" data-event-id="evt-1c24642b">/tmp/build_plan_43659c92_v3.py</li>
+                            <li data-ts="2026-04-10T09:50:04Z" data-tool="Bash" data-success="true" data-event-id="evt-3966cf1e">uv run --with pyyaml python3 /tmp/build_plan_43659c92_v3.py 2&gt;&amp;1 &amp;&amp; htmlgraph plan rewrite-yaml plan-43659c92 --file /tm…</li>
+                            <li data-ts="2026-04-10T09:50:28Z" data-tool="Write" data-success="true" data-event-id="evt-0c8ffdb0">/tmp/commit-msg-exports.txt</li>
+                            <li data-ts="2026-04-10T09:50:34Z" data-tool="Bash" data-success="true" data-event-id="evt-3df29203">git add internal/hooks/session_html.go internal/hooks/session_html_test.go internal/hooks/session_start.go internal/hook…</li>
+                            <li data-ts="2026-04-10T09:51:57Z" data-tool="Grep" data-success="true" data-event-id="evt-d1c1fcd9">/Users/shakes/DevProjects/htmlgraph/internal/plantmpl/templates/plan_page.gohtml</li>
+                            <li data-ts="2026-04-10T09:52:02Z" data-tool="Grep" data-success="true" data-event-id="evt-018a6dc5">/Users/shakes/DevProjects/htmlgraph/internal/plantmpl/templates/plan_page.gohtml</li>
+                            <li data-ts="2026-04-10T09:52:07Z" data-tool="Grep" data-success="true" data-event-id="evt-d3342970">/Users/shakes/DevProjects/htmlgraph/internal/plantmpl/templates/plan_page.gohtml</li>
+                            <li data-ts="2026-04-10T09:52:11Z" data-tool="Bash" data-success="true" data-event-id="evt-0049199c">grep -n &#34;{{&#34; internal/plantmpl/templates/plan_page.gohtml | head -15</li>
+                            <li data-ts="2026-04-10T09:52:16Z" data-tool="Bash" data-success="true" data-event-id="evt-bb975f20">grep -rn &#34;PlanMeta&#34; internal/plantmpl/ cmd/htmlgraph/ 2&gt;&amp;1 | head -10</li>
+                            <li data-ts="2026-04-10T09:52:23Z" data-tool="Read" data-success="true" data-event-id="evt-2d3d8a1b">/Users/shakes/DevProjects/htmlgraph/internal/plantmpl/builder.go [60:110]</li>
+                            <li data-ts="2026-04-10T09:52:31Z" data-tool="Grep" data-success="true" data-event-id="evt-41da9562">/Users/shakes/DevProjects/htmlgraph/internal/plantmpl</li>
+                            <li data-ts="2026-04-10T09:52:36Z" data-tool="Read" data-success="true" data-event-id="evt-af63cfc9">/Users/shakes/DevProjects/htmlgraph/internal/plantmpl/builder.go [1:71]</li>
+                            <li data-ts="2026-04-10T09:52:41Z" data-tool="Grep" data-success="true" data-event-id="evt-e1ceeed7">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph</li>
+                            <li data-ts="2026-04-10T09:52:45Z" data-tool="Read" data-success="true" data-event-id="evt-8be60aaf">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/plan_create.go [390:420]</li>
+                            <li data-ts="2026-04-10T09:52:54Z" data-tool="Grep" data-success="true" data-event-id="evt-75923454">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/plan_create.go</li>
+                            <li data-ts="2026-04-10T09:52:59Z" data-tool="Read" data-success="true" data-event-id="evt-2311b686">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/plan_create.go [160:200]</li>
+                            <li data-ts="2026-04-10T09:53:17Z" data-tool="Grep" data-success="true" data-event-id="evt-aab9aea1">/Users/shakes/DevProjects/htmlgraph/internal/plantmpl</li>
+                            <li data-ts="2026-04-10T09:53:23Z" data-tool="Edit" data-success="true" data-event-id="evt-1803aaad">/Users/shakes/DevProjects/htmlgraph/internal/plantmpl/plantmpl.go</li>
+                            <li data-ts="2026-04-10T09:53:27Z" data-tool="Read" data-success="true" data-event-id="evt-4aa0dc25">/Users/shakes/DevProjects/htmlgraph/internal/plantmpl/plantmpl.go [100:130]</li>
+                            <li data-ts="2026-04-10T09:53:35Z" data-tool="Edit" data-success="true" data-event-id="evt-453d0447">/Users/shakes/DevProjects/htmlgraph/internal/plantmpl/plantmpl.go</li>
+                            <li data-ts="2026-04-10T09:53:45Z" data-tool="Edit" data-success="true" data-event-id="evt-9928aa52">/Users/shakes/DevProjects/htmlgraph/internal/plantmpl/builder.go</li>
+                            <li data-ts="2026-04-10T09:54:04Z" data-tool="Edit" data-success="true" data-event-id="evt-6e747f75">/Users/shakes/DevProjects/htmlgraph/cmd/htmlgraph/plan_create.go</li>
+                            <li data-ts="2026-04-10T09:54:12Z" data-tool="Grep" data-success="true" data-event-id="evt-05b28709">/Users/shakes/DevProjects/htmlgraph/internal/planyaml</li>
+                            <li data-ts="2026-04-10T09:54:19Z" data-tool="Bash" data-success="true" data-event-id="evt-82be8642">go build ./... 2&gt;&amp;1 | tail -5; echo &#34;---VET---&#34;; go vet ./... 2&gt;&amp;1 | tail -5; echo &#34;---TEST---&#34;; go test ./internal/plan…</li>
+                            <li data-ts="2026-04-10T09:54:29Z" data-tool="Bash" data-success="true" data-event-id="evt-15278980">go test ./... 2&gt;&amp;1 | tail -10</li>
+                            <li data-ts="2026-04-10T09:55:43Z" data-tool="Bash" data-success="true" data-event-id="evt-ece499f3">htmlgraph build 2&gt;&amp;1 | tail -3; htmlgraph plan render plan-43659c92 2&gt;&amp;1; lsof -i :8087 2&gt;&amp;1 | grep LISTEN | awk &#39;{print…</li>
+                            <li data-ts="2026-04-10T09:55:49Z" data-tool="Bash" data-success="true" data-event-id="evt-c6114f05">cat /private/tmp/claude-501/-Users-shakes-DevProjects-htmlgraph/4f9695aa-f3c1-4136-aa8b-5291ceeefc1b/tasks/bim6f3n89.out…</li>
+                            <li data-ts="2026-04-10T09:55:54Z" data-tool="Bash" data-success="true" data-event-id="evt-be7dcbc7">grep -o &#39;&#34;text-muted)&#34;&gt;[^&lt;]*&lt;/span&gt;&#39; .htmlgraph/plans/plan-43659c92.html | head -3</li>
+                            <li data-ts="2026-04-10T09:55:59Z" data-tool="Bash" data-success="true" data-event-id="evt-b2f7959d">grep -A1 &#39;text-muted&#39; .htmlgraph/plans/plan-43659c92.html | head -10</li>
+                            <li data-ts="2026-04-10T09:56:04Z" data-tool="Bash" data-success="true" data-event-id="evt-8bb7e394">grep -B1 -A1 &#39;Created\|slices&#39; .htmlgraph/plans/plan-43659c92.html | head -15</li>
+                            <li data-ts="2026-04-10T10:01:25Z" data-tool="Bash" data-success="true" data-event-id="evt-96175bad">htmlgraph plan finalize-yaml plan-43659c92 2&gt;&amp;1</li>
+                            <li data-ts="2026-04-10T10:03:02Z" data-tool="Bash" data-success="true" data-event-id="evt-a0110713">git status --short 2&gt;&amp;1 | grep -vE &#39;^\s*M\s*\.htmlgraph/(bugs|features|plans|sessions|tracks)/&#39; | head -20; echo &#34;---DIF…</li>
+                            <li data-ts="2026-04-10T10:03:07Z" data-tool="Bash" data-success="true" data-event-id="evt-c10f20dc">which copilot 2&gt;/dev/null &amp;&amp; echo &#34;COPILOT AVAILABLE&#34; || echo &#34;COPILOT NOT FOUND&#34;</li>
+                            <li data-ts="2026-04-10T10:03:26Z" data-tool="Write" data-success="true" data-event-id="evt-f2231585">/tmp/commit-msg-plan-meta.txt</li>
+                            <li data-ts="2026-04-10T10:03:34Z" data-tool="Bash" data-success="true" data-event-id="evt-57033e8f">copilot -p &#34;Stage these files only: internal/plantmpl/plantmpl.go, internal/plantmpl/builder.go, cmd/htmlgraph/plan_crea…</li>
+                            <li data-ts="2026-04-10T10:04:00Z" data-tool="Bash" data-success="true" data-event-id="evt-c76f3d33">pgrep -f &#34;copilot -p&#34; 2&gt;&amp;1; pkill -f &#34;copilot -p&#34; 2&gt;&amp;1; sleep 1; pgrep -f &#34;copilot -p&#34; 2&gt;&amp;1 || echo &#34;no copilot running&#34;</li>
+                            <li data-ts="2026-04-10T10:04:07Z" data-tool="Bash" data-success="true" data-event-id="evt-d006d3e3">cp /tmp/commit-msg-plan-meta.txt .commit-msg-tmp.txt &amp;&amp; ls -la .commit-msg-tmp.txt</li>
+                            <li data-ts="2026-04-10T10:04:15Z" data-tool="Bash" data-success="true" data-event-id="evt-5a6776dd">copilot -p &#34;Run this exact sequence in a single shell: git add internal/plantmpl/plantmpl.go internal/plantmpl/builder.g…</li>
+                            <li data-ts="2026-04-10T10:05:44Z" data-tool="Bash" data-success="true" data-event-id="evt-78f8e515">rm .commit-msg-tmp.txt; git log --oneline -3 2&gt;&amp;1</li>
+            </ol>
+        </section>
+    </article>
+</body>
+</html>
