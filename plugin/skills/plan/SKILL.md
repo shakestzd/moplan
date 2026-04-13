@@ -44,7 +44,7 @@ If the request is vague, ask clarifying questions first. A vague plan is worse t
 Spawn research agents in a single message — do not proceed until both complete:
 
 ```
-Agent(description="Understand current codebase state", subagent_type="htmlgraph:researcher",
+Agent(description="Understand current codebase state", subagent_type="plan-researcher",
       prompt="Investigate [area]. Answer: current state, key files, existing patterns, constraints.")
 
 Agent(description="Check for prior plans", subagent_type="Explore",
@@ -313,7 +313,7 @@ This is the contract between the notebook surface and the MoplanStore. It exists
 5. Runs `marimo export html` to produce `plan-<id>.html` alongside the YAML as a static archive.
 6. Returns a markdown summary announcing "Plan Finalized" and pointing at the YAML file.
 
-The YAML file is the deliverable. No work-tracking CLI is invoked. The agent running this skill reads the finalized YAML file in Step 6 and hands the approved slices back to the user (or to a separate execution workflow like `/htmlgraph:execute` if the user has HtmlGraph installed — but that is an external tool, not a moplan dependency).
+Integrate the finalized plan with your own task tracker. The deliverable of this skill is `.moplan/plans/plan-<id>.yaml` with `meta.status=finalized`, a full CRISPI design, approved slices, and seeded task rows in `.moplan/moplan.db` (see `store.get_approvals()` and the `section="task"` feedback rows). Downstream orchestration is out of scope for this skill.
 
 ---
 
@@ -348,7 +348,7 @@ Design decisions:
   Q2 (Error handling):    metric-counter  (overrode recommendation: structured-log)
 ```
 
-The YAML is the handoff. If the user wants to execute the slices, they can use an external executor (e.g. `/htmlgraph:execute`) or implement them manually — both read the same YAML.
+Next steps are up to the caller — the plan YAML is the finalized deliverable.
 
 ---
 
@@ -368,12 +368,12 @@ Moplan itself does not ship an executor — it ships the plan. Keeping those con
 
 | Agent | When to use |
 | --- | --- |
+| `plan-researcher` | Step 1 — investigate codebase state, constraints, and prior art |
+| `plan-enricher` | Step 2 Path A — expand a skeleton plan section into full CRISPI |
 | `plan-critic` | Design review critique — challenge assumptions, identify gaps |
 | `feasibility-reviewer` | Feasibility critique — verify claims against actual code, find prior art |
-| `htmlgraph:sonnet-coder` | Multi-file editing (if HtmlGraph is installed) |
-| `htmlgraph:researcher` | Codebase research (if HtmlGraph is installed) |
 
-The first two are bundled with moplan. The latter two are from HtmlGraph and are used when available — the plan skill falls back to the built-in `Explore` agent if HtmlGraph is not installed.
+All four agents are bundled with moplan. No external tooling is required.
 
 ---
 
