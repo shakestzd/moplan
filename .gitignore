@@ -1,5 +1,5 @@
-# User project state (created when planbook runs in a real project)
-.planbook/
+# User project state (created when moplan runs in a real project)
+.moplan/
 
 # HtmlGraph runtime artifacts (not persistent state)
 .htmlgraph/.active-session

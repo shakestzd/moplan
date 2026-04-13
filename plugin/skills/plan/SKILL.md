@@ -1,9 +1,9 @@
 ---
-name: planbook:plan
-description: Plan development work with a local-first interactive marimo notebook. Generates a YAML plan, populates slices and questions, runs dual-agent critique, opens the notebook for human review (approvals persist to .planbook/planbook.db), and finalizes the plan YAML as the deliverable. Use when asked to plan, create a development plan, or build a feature with design clarity first.
+name: moplan:plan
+description: Plan development work with a local-first interactive marimo notebook. Generates a YAML plan, populates slices and questions, runs dual-agent critique, opens the notebook for human review (approvals persist to .moplan/moplan.db), and finalizes the plan YAML as the deliverable. Use when asked to plan, create a development plan, or build a feature with design clarity first.
 ---
 
-# Planbook: CRISPI Plan Skill
+# Moplan: CRISPI Plan Skill
 
 Use this skill when asked to plan development work, organize tasks, build a feature with human review before implementation, or structure a design before writing code.
 
@@ -13,17 +13,17 @@ Use this skill when asked to plan development work, organize tasks, build a feat
 
 ## What This Skill Does
 
-Generates a structured YAML plan, populates it with vertical slices, design questions with recommendations, and dual-agent critique. Opens the marimo notebook for interactive human review — approvals persist into `.planbook/planbook.db` on every click. On finalize, the YAML is rewritten with the approved state and handed back to the user as the deliverable. **No work-tracking CLI is invoked.** The YAML file is the output.
+Generates a structured YAML plan, populates it with vertical slices, design questions with recommendations, and dual-agent critique. Opens the marimo notebook for interactive human review — approvals persist into `.moplan/moplan.db` on every click. On finalize, the YAML is rewritten with the approved state and handed back to the user as the deliverable. **No work-tracking CLI is invoked.** The YAML file is the output.
 
-**Architecture (planbook-native, no external tools required):**
+**Architecture (moplan-native, no external tools required):**
 
 | Artifact | Location | Written by | Read by |
 | --- | --- | --- | --- |
-| Plan content | `.planbook/plans/plan-<id>.yaml` | the plan agent (Step 2) | the notebook + critique agents + humans |
-| Approval state | `.planbook/planbook.db` (SQLite) | the notebook (on every click) | the notebook (on reload) + finalize flow |
-| Static archive | `.planbook/plans/plan-<id>.html` | `marimo export html` (Step 6) | humans, PR reviewers |
+| Plan content | `.moplan/plans/plan-<id>.yaml` | the plan agent (Step 2) | the notebook + critique agents + humans |
+| Approval state | `.moplan/moplan.db` (SQLite) | the notebook (on every click) | the notebook (on reload) + finalize flow |
+| Static archive | `.moplan/plans/plan-<id>.html` | `marimo export html` (Step 6) | humans, PR reviewers |
 
-The `.planbook/` directory is bootstrapped automatically by `PlanbookStore` (plugin/notebooks/planbook_store.py) the first time `/plan` runs. It walks up from CWD until it finds an existing `.planbook/` or a git root, and creates the store at the git root. This behaviour is logged clearly to stderr — it never silently no-ops.
+The `.moplan/` directory is bootstrapped automatically by `MoplanStore` (plugin/notebooks/moplan_store.py) the first time `/plan` runs. It walks up from CWD until it finds an existing `.moplan/` or a git root, and creates the store at the git root. This behaviour is logged clearly to stderr — it never silently no-ops.
 
 ---
 
@@ -48,7 +48,7 @@ Agent(description="Understand current codebase state", subagent_type="htmlgraph:
       prompt="Investigate [area]. Answer: current state, key files, existing patterns, constraints.")
 
 Agent(description="Check for prior plans", subagent_type="Explore",
-      prompt="Search .planbook/plans/ for any existing plan YAMLs related to [area]. Read each
+      prompt="Search .moplan/plans/ for any existing plan YAMLs related to [area]. Read each
       one and report: plan ID, title, status (draft/review/finalized), and a one-line summary.")
 ```
 
@@ -68,9 +68,9 @@ Research must answer:
 
 Generate an `8-hex` plan id (e.g. `9ae3f59b`) and write the plan directly to:
 
-    .planbook/plans/plan-<id>.yaml
+    .moplan/plans/plan-<id>.yaml
 
-If `.planbook/` does not yet exist, `PlanbookStore.discover()` will bootstrap it the first time the notebook runs — but the agent can also create the directory up-front with `mkdir -p .planbook/plans`.
+If `.moplan/` does not yet exist, `MoplanStore.discover()` will bootstrap it the first time the notebook runs — but the agent can also create the directory up-front with `mkdir -p .moplan/plans`.
 
 ### YAML schema
 
@@ -172,7 +172,7 @@ Before launching the notebook, validate the YAML programmatically:
 
 ```python
 import yaml
-plan = yaml.safe_load(open(".planbook/plans/plan-<id>.yaml").read())
+plan = yaml.safe_load(open(".moplan/plans/plan-<id>.yaml").read())
 
 assert plan["meta"]["id"].startswith("plan-")
 assert plan["meta"]["status"] in ("draft", "review", "finalized")
@@ -197,15 +197,15 @@ Fix any assertion failure before moving on.
 
 **Trigger:** Always run critique for plans with >= 3 slices. Skip for trivial plans.
 
-Dispatch two critique agents in parallel. Each reads the plan YAML at `.planbook/plans/plan-<id>.yaml` and produces structured findings. The agents themselves are defined in this plugin at `plugin/agents/plan-critic.md` and `plugin/agents/feasibility-reviewer.md`.
+Dispatch two critique agents in parallel. Each reads the plan YAML at `.moplan/plans/plan-<id>.yaml` and produces structured findings. The agents themselves are defined in this plugin at `plugin/agents/plan-critic.md` and `plugin/agents/feasibility-reviewer.md`.
 
 ```
 Agent(description="Design critique", subagent_type="plan-critic",
-      prompt="Read .planbook/plans/plan-<id>.yaml. Produce structured critique per the
+      prompt="Read .moplan/plans/plan-<id>.yaml. Produce structured critique per the
       template in your system prompt.")
 
 Agent(description="Feasibility critique", subagent_type="feasibility-reviewer",
-      prompt="Read .planbook/plans/plan-<id>.yaml. Verify claims against the actual
+      prompt="Read .moplan/plans/plan-<id>.yaml. Verify claims against the actual
       codebase and produce structured critique per the template in your system prompt.")
 ```
 
@@ -247,7 +247,7 @@ For each `FALSIFIED` assumption or `HIGH` severity risk, update the plan in plac
 - Add new constraints to `design.constraints` when the finding affects the whole plan
 - Add new questions when the critic surfaces a choice the plan didn't articulate
 
-Re-write the YAML. Commit the revision (`git add .planbook/plans/plan-<id>.yaml && git commit`) so the human reviews the critique-informed version, not the stale original.
+Re-write the YAML. Commit the revision (`git add .moplan/plans/plan-<id>.yaml && git commit`) so the human reviews the critique-informed version, not the stale original.
 
 **Skip Step 4b only if** all assumptions are verified/plausible AND no HIGH-severity risks exist.
 
@@ -278,7 +278,7 @@ In the marimo interface you will see:
   5. Feedback Summary — progress bar showing completion.
   6. Finalize — click when all sections are approved.
 
-Every click persists to .planbook/planbook.db so you can close and
+Every click persists to .moplan/moplan.db so you can close and
 reopen the notebook without losing progress.
 
 I will wait until you finalize before moving on.
@@ -290,11 +290,11 @@ I will wait until you finalize before moving on.
 
 ## Step 5b: Review flow — how approvals persist
 
-This is the contract between the notebook surface and the PlanbookStore. It exists so the agent running this skill knows exactly what the notebook is doing on the human's behalf — no notebook-native hand-waving.
+This is the contract between the notebook surface and the MoplanStore. It exists so the agent running this skill knows exactly what the notebook is doing on the human's behalf — no notebook-native hand-waving.
 
-**Store discovery.** On startup, the notebook calls `PlanbookStore.discover()` which walks up from CWD until it finds `.planbook/` or a git root. If neither is found, it bootstraps `.planbook/` at the git root (or CWD if not a git repo) and logs the action to stderr. The store exposes `store.root`, `store.db_path`, `store.plans_dir`, and `store.project_dir` (the parent of `.planbook/`).
+**Store discovery.** On startup, the notebook calls `MoplanStore.discover()` which walks up from CWD until it finds `.moplan/` or a git root. If neither is found, it bootstraps `.moplan/` at the git root (or CWD if not a git repo) and logs the action to stderr. The store exposes `store.root`, `store.db_path`, `store.plans_dir`, and `store.project_dir` (the parent of `.moplan/`).
 
-**Plan selection.** The notebook reads `mo.cli_args().get("plan")`. The value may be either a bare plan id (`plan-9ae3f59b`) or a full path. If empty, the notebook shows `store.list_plans()` as a dropdown. There is no `PLANBOOK_PLAN_ID` environment variable — the CLI arg is the single source of truth.
+**Plan selection.** The notebook reads `mo.cli_args().get("plan")`. The value may be either a bare plan id (`plan-9ae3f59b`) or a full path. If empty, the notebook shows `store.list_plans()` as a dropdown. There is no `MOPLAN_PLAN_ID` environment variable — the CLI arg is the single source of truth.
 
 **Approve/reject for slices and design.** Each click writes a row via `store.persist_feedback(plan_id, section, action, value)`. Concretely:
 - Approving the design section: `section="design"`, `action="approve"`, `value="true"`
@@ -309,11 +309,11 @@ This is the contract between the notebook surface and the PlanbookStore. It exis
 1. Reads all current approvals, question answers, and accepted amendments via the store.
 2. Applies accepted amendments to the in-memory plan dict.
 3. Sets `meta.status = "finalized"`, `design.approved = true`, and `slice.approved` for each approved slice.
-4. Writes the updated YAML back to `.planbook/plans/plan-<id>.yaml`.
+4. Writes the updated YAML back to `.moplan/plans/plan-<id>.yaml`.
 5. Runs `marimo export html` to produce `plan-<id>.html` alongside the YAML as a static archive.
 6. Returns a markdown summary announcing "Plan Finalized" and pointing at the YAML file.
 
-The YAML file is the deliverable. No work-tracking CLI is invoked. The agent running this skill reads the finalized YAML file in Step 6 and hands the approved slices back to the user (or to a separate execution workflow like `/htmlgraph:execute` if the user has HtmlGraph installed — but that is an external tool, not a planbook dependency).
+The YAML file is the deliverable. No work-tracking CLI is invoked. The agent running this skill reads the finalized YAML file in Step 6 and hands the approved slices back to the user (or to a separate execution workflow like `/htmlgraph:execute` if the user has HtmlGraph installed — but that is an external tool, not a moplan dependency).
 
 ---
 
@@ -323,7 +323,7 @@ After the notebook exits (the human has clicked Finalize):
 
 ```python
 import yaml
-plan = yaml.safe_load(open(".planbook/plans/plan-<id>.yaml").read())
+plan = yaml.safe_load(open(".moplan/plans/plan-<id>.yaml").read())
 assert plan["meta"]["status"] == "finalized"
 
 approved_slices = [s for s in plan["slices"] if s.get("approved")]
@@ -334,7 +334,7 @@ decisions = {q["id"]: q.get("answer") for q in plan.get("questions", [])}
 Parse the results and report back to the user:
 
 ```
-Plan finalized: .planbook/plans/plan-<id>.yaml
+Plan finalized: .moplan/plans/plan-<id>.yaml
 
 Approved slices (N of M):
   feat-XXXX  Slice 1 title
@@ -357,10 +357,10 @@ The YAML is the handoff. If the user wants to execute the slices, they can use a
 If the user has an execution workflow installed that consumes plan YAMLs, point it at the file:
 
 ```
-.planbook/plans/plan-<id>.yaml
+.moplan/plans/plan-<id>.yaml
 ```
 
-Planbook itself does not ship an executor — it ships the plan. Keeping those concerns separate is the point.
+Moplan itself does not ship an executor — it ships the plan. Keeping those concerns separate is the point.
 
 ---
 
@@ -373,18 +373,18 @@ Planbook itself does not ship an executor — it ships the plan. Keeping those c
 | `htmlgraph:sonnet-coder` | Multi-file editing (if HtmlGraph is installed) |
 | `htmlgraph:researcher` | Codebase research (if HtmlGraph is installed) |
 
-The first two are bundled with planbook. The latter two are from HtmlGraph and are used when available — the plan skill falls back to the built-in `Explore` agent if HtmlGraph is not installed.
+The first two are bundled with moplan. The latter two are from HtmlGraph and are used when available — the plan skill falls back to the built-in `Explore` agent if HtmlGraph is not installed.
 
 ---
 
 ## Key rules
 
-- **Plans are YAML files at `.planbook/plans/`** — not SQLite, not an external service
-- **Approval state lives in `.planbook/planbook.db`** — atomic SQLite writes, survives restarts
+- **Plans are YAML files at `.moplan/plans/`** — not SQLite, not an external service
+- **Approval state lives in `.moplan/moplan.db`** — atomic SQLite writes, survives restarts
 - **All slice fields are mandatory** — what, why, files, done_when, tests, effort, risk
 - **All questions need context** — description + recommended option
 - **Design has three subsections** — problem, goals, constraints
 - **Critique challenges assumptions** — not just verifies code
 - **Finalize is explicit** — the human clicks the button inside the notebook
-- **The YAML is the deliverable** — planbook does not create work-tracker entries on its own
-- **No silent no-op** — if the store can't find `.planbook/`, it bootstraps and logs; it never fails silently
+- **The YAML is the deliverable** — moplan does not create work-tracker entries on its own
+- **No silent no-op** — if the store can't find `.moplan/`, it bootstraps and logs; it never fails silently

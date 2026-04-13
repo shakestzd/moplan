@@ -1,9 +1,9 @@
 """Persistence helpers for CRISPI plan notebooks.
 
-Thin, stateless wrappers over PlanbookStore. They exist so existing notebook
+Thin, stateless wrappers over MoplanStore. They exist so existing notebook
 cells can keep importing module-level functions without knowing about the
 store object. Every call re-discovers the store — cheap, and the store is
-the single source of truth for the current .planbook/ location.
+the single source of truth for the current .moplan/ location.
 
 Handles plan feedback storage, amendment tracking, and plan finalization
 (including the marimo HTML export of the archived plan).
@@ -16,12 +16,12 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
-from planbook_store import PlanbookStore
+from moplan_store import MoplanStore
 
 
-def _store() -> PlanbookStore:
-    """Discover (or bootstrap) the PlanbookStore for the current CWD."""
-    return PlanbookStore.discover()
+def _store() -> MoplanStore:
+    """Discover (or bootstrap) the MoplanStore for the current CWD."""
+    return MoplanStore.discover()
 
 
 def persist_feedback(

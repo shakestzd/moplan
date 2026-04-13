@@ -11,7 +11,7 @@
 
 # `uv run --script plan_notebook.py` creates an isolated PEP 723 environment
 # populated only from the `dependencies` list above. It does NOT read a parent
-# pyproject.toml — a planbook install inside a host project with its own
+# pyproject.toml — a moplan install inside a host project with its own
 # pyproject.toml still gets a clean, isolated environment. That isolation is
 # the whole reason plan_notebook.py carries its own PEP 723 header instead of
 # relying on an outer project's dependency list.
@@ -37,13 +37,13 @@ def _():
         render_slice_cards, render_questions, render_chat_history_bubbles,
     )
     from plan_persistence import persist_feedback, finalize_plan, persist_amendment, get_amendments, update_amendment_status
-    from planbook_store import PlanbookStore
+    from moplan_store import MoplanStore
     from amendment_parser import parse_amendments
     from critique_renderer import render_critique
     from dagre_widget import DependencyGraphWidget
     from claude_chat import ClaudeChatBackend
     return (
-        ClaudeChatBackend, DependencyGraphWidget, Path, PlanbookStore,
+        ClaudeChatBackend, DependencyGraphWidget, MoplanStore, Path,
         STATUS_COLORS, effort_badge, finalize_plan, get_amendments, mo,
         parse_amendments, persist_amendment, persist_feedback,
         render_chat_history_bubbles, render_critique, render_feedback_summary,
@@ -53,11 +53,11 @@ def _():
 
 
 @app.cell
-def _(Path, PlanbookStore, mo):
-    # Discover (or bootstrap) the planbook store for this project.
-    # Walks up from CWD until .planbook/ is found or a git root is reached,
+def _(Path, MoplanStore, mo):
+    # Discover (or bootstrap) the moplan store for this project.
+    # Walks up from CWD until .moplan/ is found or a git root is reached,
     # then bootstraps there with clear stderr logging (never silent no-op).
-    store = PlanbookStore.discover()
+    store = MoplanStore.discover()
 
     # Scan for available YAML plans and build a dropdown.
     _plans = dict(store.list_plans())
@@ -97,7 +97,7 @@ def _(Path, PlanbookStore, mo):
 
 @app.cell
 def _(Path, mo, plan_yaml_input, store, yaml):
-    # --- Load plan content from YAML + feedback from the planbook store ---
+    # --- Load plan content from YAML + feedback from the moplan store ---
     _cli_plan = mo.cli_args().get("plan")
     _selected = ""
     if _cli_plan:

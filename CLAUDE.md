@@ -1,4 +1,6 @@
-# planbook → moplan — Claude Code project context
+# moplan — Claude Code project context
+
+> Previously known as planbook. Renamed to moplan in feat-5b425b35 (2026-04-13) as part of the v0.3 release. Code rename complete in this commit; GitHub repo rename and on-disk directory rename (`cd .. && mv planbook moplan && cd moplan`) are user-driven follow-ups that break the current Claude Code session.
 
 ## What this project is
 
@@ -6,7 +8,7 @@ Standalone Claude Code plugin for **CRISPI** (Critique, Refine, Specify, Priorit
 
 **Status:** v0.2.0 packaging complete, merged to master. v0.3.0 in progress.
 
-**Pending rename:** `planbook` → `moplan` in Feature F (last step). Full rename including Python class names, storage directory, notebook filenames, and GitHub repo. Will break the current Claude Code session because Claude Code ties session state to the working directory name — a fresh session in the renamed directory picks up from this file plus `htmlgraph status`.
+**Rename completed:** planbook → moplan landed in feat-5b425b35 on 2026-04-13. Code, docs, storage paths, class names (`MoplanStore`), module (`moplan_store.py`), skill name (`moplan:plan`), plugin manifest, and smoke test are all updated and verified (zero `planbook` references remain in tracked code). The GitHub repo rename (`shakestzd/planbook` → `shakestzd/moplan`) and the on-disk directory rename (`cd .. && mv planbook moplan && cd moplan`) are user-driven follow-ups. The directory rename will break the current Claude Code session — a fresh session in the renamed directory picks up state from this file plus `htmlgraph status`.
 
 ---
 
@@ -16,7 +18,7 @@ Standalone Claude Code plugin for **CRISPI** (Critique, Refine, Specify, Priorit
 
 - Standalone plugin installable via `.claude-plugin/marketplace.json` at repo root
 - `/plan [plan-id]` launches marimo notebook via bash injection + `uv run --script` with PEP 723 isolation (plugin/commands/plan.md)
-- `PlanbookStore` (plugin/notebooks/planbook_store.py, 408 lines) handles hybrid YAML+SQLite storage: plans as YAML at `.planbook/plans/plan-<id>.yaml`, approvals/answers/sessions/amendments in a single SQLite table `plan_feedback` at `.planbook/planbook.db`
+- `MoplanStore` (plugin/notebooks/moplan_store.py, 408 lines) handles hybrid YAML+SQLite storage: plans as YAML at `.moplan/plans/plan-<id>.yaml`, approvals/answers/sessions/amendments in a single SQLite table `plan_feedback` at `.moplan/moplan.db`
 - `plan_notebook.py` (458 lines) renders review UI with accordion sections A-G, Claude chat in `mo.sidebar`, `mo.ui.anywidget` dagre dependency graph, `mo.ui.checkbox`/`radio`/`dropdown`/`text_area` for approvals
 - **Approval persistence IS already wired** via `plan_persistence.py` module-level functions (`persist_feedback`, `finalize_plan`, `persist_amendment`, `get_amendments`, `update_amendment_status`) called at plan_notebook.py lines 190-275
 - Custom CRISPI planning agents exist at `plugin/agents/`: plan-researcher.md (31 lines), plan-enricher.md (48 lines), plan-critic.md, feasibility-reviewer.md
@@ -24,12 +26,11 @@ Standalone Claude Code plugin for **CRISPI** (Critique, Refine, Specify, Priorit
 
 ### Known gaps (what the remaining features close)
 
-- **6 PlanbookStore methods missing**: `create_plan`, `validate_plan`, `finalize_plan`, `set_plan_status`, `get_approvals`, `get_answers`. All return `hasattr=False`. Any SKILL.md caller of these today hits `AttributeError`. Closed by **Feature A**.
+- **6 MoplanStore methods missing**: `create_plan`, `validate_plan`, `finalize_plan`, `set_plan_status`, `get_approvals`, `get_answers`. All return `hasattr=False`. Any SKILL.md caller of these today hits `AttributeError`. Closed by **Feature A**.
 - **6 htmlgraph refs in SKILL.md**: lines 47, 316, 351, 373, 374, 376 — all optional-integration framing. User wants zero. Closed by **Feature C** (feat-4e13274f).
 - **No task board view**: zero `mo.query_params`, `mo.routes`, or task-status hints in plan_notebook.py. Closed by **Feature D+E**.
-- **`PlanbookStore.discover()` edge case**: non-git dirs bootstrap at CWD instead of walking up or erroring clearly. Included in Feature A's done_when.
-- **Approval persistence uses legacy `plan_persistence` module, not `PlanbookStore`.** The notebook imports from `plan_persistence` at line 39. Migration to `PlanbookStore.persist_feedback` is optional scope for Feature A — the current wiring works, just doesn't use the newer store interface.
-- **Pending rename**: planbook → moplan. **Feature F**.
+- **`MoplanStore.discover()` edge case**: non-git dirs bootstrap at CWD instead of walking up or erroring clearly. Included in Feature A's done_when.
+- **Approval persistence uses legacy `plan_persistence` module, not `MoplanStore`.** The notebook imports from `plan_persistence` at line 39. Migration to `MoplanStore.persist_feedback` is optional scope for Feature A — the current wiring works, just doesn't use the newer store interface.
 
 ---
 
@@ -37,9 +38,9 @@ Standalone Claude Code plugin for **CRISPI** (Critique, Refine, Specify, Priorit
 
 ### From plan-9ae3f59b (finalized 2026-04-10)
 
-- **q-storage-format = C (hybrid)**: plan YAML at `.planbook/plans/plan-<id>.yaml`, ephemeral state in single SQLite table `plan_feedback` at `.planbook/planbook.db`
+- **q-storage-format = C (hybrid)**: plan YAML at `.moplan/plans/plan-<id>.yaml`, ephemeral state in single SQLite table `plan_feedback` at `.moplan/moplan.db`
 - **q-deps-install = A**: `uv run --script` + PEP 723 inline metadata in plan_notebook.py. No SessionStart hook, no manual pip install.
-- **q-skill-name = A**: Skill frontmatter `name: planbook:plan` → `moplan:plan` after Feature F
+- **q-skill-name = A**: Skill frontmatter `name: moplan:plan` (renamed from `planbook:plan` in feat-5b425b35)
 - **q-dispatch-scope = A**: Finalized plan YAML is the deliverable. No work-tracker CLI invoked from the skill.
 - **q-plan-discovery = A**: `/plan [plan-id]` — optional arg. Bare `/plan` opens picker-and-create UI.
 
@@ -49,8 +50,8 @@ Standalone Claude Code plugin for **CRISPI** (Critique, Refine, Specify, Priorit
 - **Task board**: `mo.ui.table` with per-row `mo.ui.dropdown` status (`todo|in_progress|done`). No drag-and-drop. Seeded from approved slices at finalize time. Unapproved slices skipped entirely.
 - **Routing**: `mo.query_params` for deep linking (`?plan=X&view=tasks`); `mo.routes` for view switching. No hash dynamic segments — marimo doesn't support them.
 - **Reactivity**: `mo.state` setters in same cell as writes. `mo.watch.file()` only if needed for multi-process coordination.
-- **marimo-pair**: deferred to v2. v1 builds on `mo.watch.file()` + PlanbookStore as the state bus. Revisit marimo-pair once `_code_mode` is out of experimental status and planbook v1 is in real user hands. marimo-pair's poll-only model is a poor fit for planbook's event-driven "wait for human approval" loop.
-- **Rename**: planbook → moplan, Option 2 (full: plugin name, marketplace, README, skill, `PlanbookStore`→`MoplanStore`, `.planbook/`→`.moplan/`, `planbook_store.py`→`moplan_store.py`, repo name on GitHub). Runs LAST (blocked by all other features).
+- **marimo-pair**: deferred to v2. v1 builds on `mo.watch.file()` + MoplanStore as the state bus. Revisit marimo-pair once `_code_mode` is out of experimental status and moplan v1 is in real user hands. marimo-pair's poll-only model is a poor fit for moplan's event-driven "wait for human approval" loop.
+- **Rename**: planbook → moplan completed via Option 2 (full rename) in feat-5b425b35. Touched plugin name, marketplace manifest, README, skill frontmatter, Python class `PlanbookStore` → `MoplanStore`, storage dir `.planbook/` → `.moplan/`, module `planbook_store.py` → `moplan_store.py`. GitHub repo rename and on-disk directory move are user-driven.
 
 ---
 
@@ -62,37 +63,36 @@ All work lives in `.htmlgraph/`. Run `htmlgraph status` and `htmlgraph track sho
 
 | ID | Title | Status | Depends on | Effort |
 |---|---|---|---|---|
-| feat-4272e5cc | **Feature A**: PlanbookStore API completion (6 methods + discover fix) | todo | — | M |
+| feat-4272e5cc | **Feature A**: MoplanStore API completion (6 methods + discover fix) | todo | — | M |
 | feat-b4275a90 | **Feature B**: Custom CRISPI planning agents | **done ✓** | — | S |
 | feat-4e13274f | **Feature C**: SKILL.md identity cleanup (strip 6 htmlgraph refs) | **in progress** | feat-4272e5cc, feat-b4275a90 | S |
 | feat-d3ed0492 | **Feature D+E**: Task board view via mo.query_params + mo.ui.table (persistence already wired) | todo | feat-4272e5cc | M |
-| feat-5b425b35 | **Feature F**: Rename planbook → moplan (mechanical, runs LAST) | todo | feat-4272e5cc, feat-b4275a90, feat-4e13274f, feat-d3ed0492 | S |
+| feat-5b425b35 | **Feature F**: Rename planbook → moplan | **done ✓** | feat-b4275a90 | S |
 
 ### Execution order
 
 - Round 1: **feat-4272e5cc** (Feature A) — unblocked now
 - Round 2 (after A): **feat-d3ed0492** (task board) unblocks + **feat-4e13274f** (Feature C) unblocks — run in parallel
-- Round 3 (after A, C, D+E): **feat-5b425b35** (rename) runs LAST
-- Round 4 (after rename code commit): **user** runs `cd .. && mv planbook moplan && cd moplan` and starts a fresh Claude Code session in the renamed directory — the rename breaks the current session
+- Round 3 (after all code features done): **user** runs `cd .. && mv planbook moplan && cd moplan` to finalize the directory rename. **feat-5b425b35 (Feature F, the code rename) landed 2026-04-13 — complete.** Only the on-disk directory move remains.
 
 ### Cleanup history for next session
 
 During the 2026-04-13 session, we discovered 4 "phantom features" in HtmlGraph from a prior orphaned yolo run that had been marked done or in-progress but whose code changes either never landed or only partially landed:
 
 - feat-b4275a90 (Custom agents) — **actually done** ✓ — kept
-- feat-46acc9c4 (PlanbookStore API) — **wrongly marked done**, deleted, replaced by feat-4272e5cc
+- feat-46acc9c4 (MoplanStore API) — **wrongly marked done**, deleted, replaced by feat-4272e5cc
 - feat-0155bc65 (SKILL.md cleanup) — **wrongly marked done**, deleted, replaced by feat-4e13274f
 - feat-69a00691 (persistence + task board) — **partially landed** (persistence via plan_persistence done, task board missing), deleted, replaced by feat-d3ed0492 with reshaped scope
 
 ---
 
-## PlanbookStore API — existing methods only
+## MoplanStore API — existing methods only
 
-Located at `plugin/notebooks/planbook_store.py` (408 lines). Do not alter the schema.
+Located at `plugin/notebooks/moplan_store.py` (408 lines). Do not alter the schema.
 
 ```python
-PlanbookStore.discover(start=None) -> PlanbookStore   # classmethod; walks up; Feature A adds PlanbookNotFoundError
-store.project_dir                                      # @property, parent of .planbook/
+MoplanStore.discover(start=None) -> MoplanStore   # classmethod; walks up; Feature A adds MoplanNotFoundError
+store.project_dir                                      # @property, parent of .moplan/
 store.plan_path(plan_id) -> Path
 store.list_plans() -> dict[label, abspath]
 store.read_plan(plan_id) -> dict
@@ -119,7 +119,7 @@ store.get_approvals(plan_id: str) -> dict[str, bool]          # filter load_feed
 store.get_answers(plan_id: str) -> dict[str, str]             # filter load_feedback action='answer'
 ```
 
-Plus fix the `discover()` edge case: raise `PlanbookNotFoundError` in non-git dirs when neither `.planbook/` nor git root is found, instead of silently bootstrapping at CWD.
+Plus fix the `discover()` edge case: raise `MoplanNotFoundError` in non-git dirs when neither `.moplan/` nor git root is found, instead of silently bootstrapping at CWD.
 
 ### SQLite schema — single table, do not alter
 
@@ -154,11 +154,11 @@ CREATE TABLE plan_feedback (
 ## File layout (post-merge, pre-rename)
 
 ```
-planbook/
+moplan/
 ├── .claude-plugin/
 │   └── marketplace.json                  # plugin discovery manifest
 ├── .htmlgraph/                           # work tracker state (committed; .db gitignored)
-├── .planbook/                            # local user state (gitignored; bootstrapped on test runs)
+├── .moplan/                            # local user state (gitignored; bootstrapped on test runs)
 ├── plugin/
 │   ├── .claude-plugin/plugin.json        # v0.2.0 metadata
 │   ├── commands/plan.md                  # /plan bash-injection launcher
@@ -171,7 +171,7 @@ planbook/
 │   └── notebooks/
 │       ├── plan_notebook.py              # main entry, 458 lines, marimo
 │       ├── plan_export.py                # static HTML export
-│       ├── planbook_store.py             # 408 lines, hybrid YAML+SQLite
+│       ├── moplan_store.py             # 408 lines, hybrid YAML+SQLite
 │       ├── plan_persistence.py           # legacy shim — notebook still imports from here
 │       ├── claude_chat.py                # Claude chat subprocess backend
 │       ├── plan_ui.py                    # UI helpers
@@ -223,7 +223,7 @@ planbook/
 6. **Worktree + master drift risk.** Earlier in the 2026-04-13 session, real slice work lived in `.claude/worktrees/trk-84bcad47/` while the main working tree was on master. That worktree has since been fast-forward merged to master (commit fc59f44). Do not spawn worktrees unnecessarily — they create agent cwd confusion.
 7. **WebSearch/WebFetch need to be in `~/.claude/settings.json` `permissions.allow`** or they fail silently for background agents. Already configured as of 2026-04-13.
 8. **`mo.cli_args().get("plan")` already exists at plan_notebook.py:70** — reuse; do not invent new env vars for plan ID passing.
-9. **Notebook persistence currently imports from `plan_persistence` module**, not `PlanbookStore`. Migration is optional scope for Feature A — if it's skipped, the notebook still works via the legacy shim.
+9. **Notebook persistence currently imports from `plan_persistence` module**, not `MoplanStore`. Migration is optional scope for Feature A — if it's skipped, the notebook still works via the legacy shim.
 10. **HtmlGraph phantom features are possible.** If HtmlGraph status shows features with 9/9 or 6/6 steps "done" but the actual code changes don't exist, you're looking at orphaned records from a yolo run that never committed. Verify by running the functional check (`hasattr`, grep) before trusting "done" status.
 
 ---
@@ -256,4 +256,4 @@ planbook/
 6. Run smoke test after each feature: `scripts/install-smoke-test.sh` must exit 0.
 7. Mark feature done with `htmlgraph feature complete <id>`.
 8. Commit each feature's work with message format `feat(<area>): <summary> (feat-<id>)`.
-9. When all features are done, Feature F renames the repo — after that commit, rename the directory on disk and start a fresh Claude Code session.
+9. When all remaining features are done (Features A, C, D+E), the user does the on-disk directory rename: `cd .. && mv planbook moplan && cd moplan`. That breaks the current Claude Code session; start a fresh one in the renamed directory. This file survives the move and is the handoff doc for the fresh session.

@@ -1,13 +1,13 @@
 {
-  "name": "planbook",
+  "name": "moplan",
   "version": "0.2.0",
   "description": "CRISPI structured planning for AI-assisted development. Create plans with vertical slices, design questions, dual-agent critique, and interactive review.",
   "author": {
     "name": "Shakes",
     "url": "https://github.com/shakestzd"
   },
-  "homepage": "https://github.com/shakestzd/planbook",
-  "repository": "https://github.com/shakestzd/planbook",
+  "homepage": "https://github.com/shakestzd/moplan",
+  "repository": "https://github.com/shakestzd/moplan",
   "license": "MIT",
   "keywords": ["planning", "crispi", "marimo", "claude-code"]
 }

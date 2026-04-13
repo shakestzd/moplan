@@ -24,11 +24,11 @@ def _():
         render_plan_header, render_slice_cards,
         render_questions, render_chat_history_bubbles,
     )
-    from planbook_store import PlanbookStore
+    from moplan_store import MoplanStore
     from critique_renderer import render_critique
     from dagre_widget import DependencyGraphWidget
     return (
-        DependencyGraphWidget, Path, PlanbookStore, effort_badge,
+        DependencyGraphWidget, Path, MoplanStore, effort_badge,
         mo, render_critique, render_plan_header, render_questions,
         render_slice_cards, render_chat_history_bubbles,
         risk_badge, stat_card, yaml,
@@ -36,9 +36,9 @@ def _():
 
 
 @app.cell
-def _(Path, PlanbookStore, mo, yaml):
-    # Discover the planbook store for feedback lookups.
-    store = PlanbookStore.discover()
+def _(Path, MoplanStore, mo, yaml):
+    # Discover the moplan store for feedback lookups.
+    store = MoplanStore.discover()
 
     # Plan path: CLI arg (--plan) takes a full path or a bare plan-id.
     _cli_plan = mo.cli_args().get("plan") or ""

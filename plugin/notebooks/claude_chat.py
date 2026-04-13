@@ -7,8 +7,8 @@ Requirements:
   fallback; if missing, `send()` raises with a clear install hint
 
 Usage:
-    from planbook_store import PlanbookStore
-    store = PlanbookStore.discover()
+    from moplan_store import MoplanStore
+    store = MoplanStore.discover()
     backend = ClaudeChatBackend(plan_context="...", store=store, plan_id="plan-abc123")
     for chunk in backend.send("What are the main risks?"):
         print(chunk, end="", flush=True)
@@ -25,15 +25,15 @@ from collections.abc import Generator
 from typing import Optional, TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from planbook_store import PlanbookStore
+    from moplan_store import MoplanStore
 
 
 class ClaudeChatBackend:
     """Headless Claude chat backend using subprocess or Anthropic API fallback.
 
     Session persistence: sessions are named with the plan_id so they survive
-    notebook restarts. The subprocess cwd is set to the PlanbookStore's
-    project_dir (the parent of `.planbook/`) so Claude Code binds the session
+    notebook restarts. The subprocess cwd is set to the MoplanStore's
+    project_dir (the parent of `.moplan/`) so Claude Code binds the session
     to the real project, not the notebook directory.
 
     Prompt injection defense: plan_context is wrapped in <plan-context> XML tags
@@ -43,13 +43,13 @@ class ClaudeChatBackend:
     def __init__(
         self,
         plan_context: str,
-        store: Optional["PlanbookStore"] = None,
+        store: Optional["MoplanStore"] = None,
         plan_id: Optional[str] = None,
     ) -> None:
         """
         Args:
             plan_context: Full plan YAML text + critique synthesis + approval state.
-            store: PlanbookStore instance used for session + history persistence
+            store: MoplanStore instance used for session + history persistence
                    and to resolve the project_dir for the claude subprocess cwd.
                    If None, the backend still works but sessions/history don't
                    persist across notebook restarts.
@@ -297,7 +297,7 @@ class ClaudeChatBackend:
                 yield text
 
     # ------------------------------------------------------------------
-    # Session + message persistence (delegated to PlanbookStore)
+    # Session + message persistence (delegated to MoplanStore)
     # ------------------------------------------------------------------
 
     def _load_session_id(self) -> None:
@@ -319,7 +319,7 @@ class ClaudeChatBackend:
     def save_messages(self, messages: list) -> None:
         """Append-only merge of this turn's messages into stored history.
 
-        Delegates de-dupe to PlanbookStore.save_chat_messages.
+        Delegates de-dupe to MoplanStore.save_chat_messages.
         """
         if self.store is None or not self.plan_id:
             return
@@ -329,7 +329,7 @@ class ClaudeChatBackend:
             pass
 
     def load_messages(self) -> list[dict]:
-        """Load chat history from the planbook store."""
+        """Load chat history from the moplan store."""
         if self.store is None or not self.plan_id:
             return []
         try:

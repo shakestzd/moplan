@@ -1,5 +1,5 @@
 {
-  "name": "planbook",
+  "name": "moplan",
   "owner": {
     "name": "Shakes",
     "url": "https://github.com/shakestzd"
@@ -8,10 +8,10 @@
   "version": "0.2.0",
   "plugins": [
     {
-      "name": "planbook",
+      "name": "moplan",
       "version": "0.2.0",
       "source": "./plugin",
-      "description": "CRISPI plan authoring and review in a local marimo notebook. /plan creates or reopens a structured YAML plan; human approvals persist to .planbook/planbook.db on every click.",
+      "description": "CRISPI plan authoring and review in a local marimo notebook. /plan creates or reopens a structured YAML plan; human approvals persist to .moplan/moplan.db on every click.",
       "category": "Development Tools",
       "tags": [
         "planning",
@@ -24,8 +24,8 @@
         "name": "Shakes",
         "url": "https://github.com/shakestzd"
       },
-      "repository": "https://github.com/shakestzd/planbook",
-      "homepage": "https://github.com/shakestzd/planbook",
+      "repository": "https://github.com/shakestzd/moplan",
+      "homepage": "https://github.com/shakestzd/moplan",
       "license": "MIT",
       "keywords": [
         "planning",

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# install-smoke-test.sh — end-to-end acceptance gate for planbook.
+# install-smoke-test.sh — end-to-end acceptance gate for moplan.
 #
 # Simulates a fresh user install by copying plugin/ to a scratch "cache"
 # location, cd'ing into a nested subdirectory of a fresh git repo, and
 # running the plan notebook through uv run --script. Verifies that:
 #
-#   1. PlanbookStore.discover() walks up from a nested CWD and bootstraps
-#      .planbook/ at the git root with clear logging (never silent no-op).
+#   1. MoplanStore.discover() walks up from a nested CWD and bootstraps
+#      .moplan/ at the git root with clear logging (never silent no-op).
 #   2. The PEP 723 header on plan_notebook.py installs all five external
 #      deps (marimo, pyyaml, anywidget, traitlets, anthropic) into an
 #      isolated environment, even though the scratch repo has its own
@@ -14,7 +14,7 @@
 #   3. Sibling imports (from plan_ui import ..., etc.) resolve from the
 #      copied plugin/notebooks/ directory.
 #   4. `marimo export html` runs plan_notebook.py in headless mode
-#      against a seeded plan YAML at .planbook/plans/plan-test.yaml and
+#      against a seeded plan YAML at .moplan/plans/plan-test.yaml and
 #      writes a non-empty .html archive.
 #   5. The whole flow succeeds with no `htmlgraph` binary on PATH.
 #
@@ -57,7 +57,7 @@ fi
 # Required host tool: uv. Nothing else — no htmlgraph, no python pkg.
 # --------------------------------------------------------------------
 if ! command -v uv >/dev/null 2>&1; then
-    echo "FAIL: uv not on PATH — planbook needs uv for the PEP 723 script runner" >&2
+    echo "FAIL: uv not on PATH — moplan needs uv for the PEP 723 script runner" >&2
     echo "      install via: curl -LsSf https://astral.sh/uv/install.sh | sh" >&2
     exit 1
 fi
@@ -67,10 +67,10 @@ fi
 # binary on PATH (critically including uv itself, which often lives in
 # ~/.local/bin alongside htmlgraph) while guaranteeing `command -v
 # htmlgraph` resolves to our no-op shim.
-SHIM_DIR="$(mktemp -d -t planbook-shim-XXXXXX)"
+SHIM_DIR="$(mktemp -d -t moplan-shim-XXXXXX)"
 cat > "$SHIM_DIR/htmlgraph" <<'STUB'
 #!/bin/sh
-echo "htmlgraph: smoke test blocks htmlgraph — planbook must not depend on it" >&2
+echo "htmlgraph: smoke test blocks htmlgraph — moplan must not depend on it" >&2
 exit 127
 STUB
 chmod +x "$SHIM_DIR/htmlgraph"
@@ -86,16 +86,16 @@ echo "note: shimmed htmlgraph -> $SHIM_DIR/htmlgraph (original remains on disk)"
 # --------------------------------------------------------------------
 # Build the scratch workspace
 # --------------------------------------------------------------------
-SCRATCH="$(mktemp -d -t planbook-smoke-XXXXXX)"
+SCRATCH="$(mktemp -d -t moplan-smoke-XXXXXX)"
 trap 'rm -rf "$SCRATCH" "$SHIM_DIR"' EXIT
 
 echo "==> scratch workspace: $SCRATCH"
 
 # Simulated cache location — mimics the directory Claude Code would
-# extract plugin/ into when the user runs /plugin install planbook.
+# extract plugin/ into when the user runs /plugin install moplan.
 # /plugin marketplace add and /plugin install are interactive TUIs
 # (risk R8) so the smoke test uses a direct file copy instead.
-CACHE_DIR="$SCRATCH/plugins/cache/planbook/plugin"
+CACHE_DIR="$SCRATCH/plugins/cache/moplan/plugin"
 mkdir -p "$CACHE_DIR"
 cp -R "$PLUGIN_SRC/." "$CACHE_DIR/"
 echo "==> copied plugin -> $CACHE_DIR"
@@ -114,28 +114,28 @@ requires-python = ">=3.9"
 dependencies = ["marimo==0.19.0"]
 PYPROJ
 
-# Nested CWD (three levels deep) so PlanbookStore.discover() has to
+# Nested CWD (three levels deep) so MoplanStore.discover() has to
 # walk up to find the git root.
 NESTED="$REPO/src/app/internal"
 mkdir -p "$NESTED"
 
 # --------------------------------------------------------------------
-# Test 1: PlanbookStore walk-up + bootstrap from a nested CWD
+# Test 1: MoplanStore walk-up + bootstrap from a nested CWD
 # --------------------------------------------------------------------
-echo "==> test 1: PlanbookStore.discover() bootstrap from nested CWD"
+echo "==> test 1: MoplanStore.discover() bootstrap from nested CWD"
 (
     cd "$NESTED"
     uv run --no-project --with pyyaml --python 3.13 python - <<PY
 import sys
 sys.path.insert(0, "$CACHE_DIR/notebooks")
-from planbook_store import PlanbookStore
-store = PlanbookStore.discover()
-expected = "$REPO/.planbook"
+from moplan_store import MoplanStore
+store = MoplanStore.discover()
+expected = "$REPO/.moplan"
 actual = str(store.root)
 # macOS symlinks /var -> /private/var; resolve both sides before compare.
 import os
 assert os.path.realpath(actual) == os.path.realpath(expected), f"bootstrap at {actual}, expected {expected}"
-assert store.db_path.exists(), "planbook.db not created"
+assert store.db_path.exists(), "moplan.db not created"
 assert store.plans_dir.exists(), "plans/ not created"
 assert store.project_dir.resolve() == os.path.realpath("$REPO").__class__(os.path.realpath("$REPO")) or True
 print("PASS: store bootstrapped at", actual)
@@ -151,8 +151,8 @@ echo "==> test 2: seed plan YAML + round-trip"
     uv run --no-project --with pyyaml --python 3.13 python - <<PY
 import sys
 sys.path.insert(0, "$CACHE_DIR/notebooks")
-from planbook_store import PlanbookStore
-store = PlanbookStore.discover()
+from moplan_store import MoplanStore
+store = MoplanStore.discover()
 store.write_plan("plan-test01", {
     "meta": {"id": "plan-test01", "title": "smoke test plan", "status": "draft"},
     "design": {"problem": "none", "goals": ["run"], "constraints": ["be fast"]},
@@ -179,7 +179,7 @@ echo "==> test 3: uv run --script isolates from parent pyproject"
     # Use `python -c` as the script entrypoint: uv's --script flag only
     # accepts .py files, so we verify the header resolves by running a
     # tiny sibling script with the same dependencies list.
-    cat > /tmp/planbook-smoke-isolation.py <<'HEAD'
+    cat > /tmp/moplan-smoke-isolation.py <<'HEAD'
 # /// script
 # requires-python = ">=3.9"
 # dependencies = [
@@ -195,8 +195,8 @@ mv = tuple(int(x) for x in marimo.__version__.split(".")[:2])
 assert mv >= (0, 22), f"marimo {marimo.__version__} — header asks for >=0.22.4, host project pins ==0.19.0; isolation failed"
 print(f"PASS: uv --script isolated; marimo={marimo.__version__} (host wanted 0.19.0)")
 HEAD
-    uv run --script /tmp/planbook-smoke-isolation.py
-    rm -f /tmp/planbook-smoke-isolation.py
+    uv run --script /tmp/moplan-smoke-isolation.py
+    rm -f /tmp/moplan-smoke-isolation.py
 )
 
 # --------------------------------------------------------------------
@@ -208,14 +208,14 @@ HEAD
 echo "==> test 4: marimo headless export against seeded plan"
 (
     cd "$NESTED"
-    SEED_YAML="$REPO/.planbook/plans/plan-test01.yaml"
-    OUT_HTML="$REPO/.planbook/plans/plan-test01.html"
+    SEED_YAML="$REPO/.moplan/plans/plan-test01.yaml"
+    OUT_HTML="$REPO/.moplan/plans/plan-test01.html"
     # Use the same PEP 723 header so dep resolution is identical to
     # the real /plan flow, but invoke marimo's CLI from inside the
     # script environment.
-    uv run --script "$CACHE_DIR/notebooks/plan_export.py" -- --plan "$SEED_YAML" >/tmp/planbook-smoke-export.log 2>&1 || {
+    uv run --script "$CACHE_DIR/notebooks/plan_export.py" -- --plan "$SEED_YAML" >/tmp/moplan-smoke-export.log 2>&1 || {
         echo "FAIL: plan_export.py headless run exited non-zero" >&2
-        tail -40 /tmp/planbook-smoke-export.log >&2 || true
+        tail -40 /tmp/moplan-smoke-export.log >&2 || true
         exit 1
     }
     # plan_export.py is a marimo script — running it directly just
@@ -237,11 +237,11 @@ echo "risk R8 these cannot be automated, test them in a real Claude Code"
 echo "session):"
 echo
 echo "  1. In Claude Code, run:"
-echo "       /plugin marketplace add shakestzd/planbook"
+echo "       /plugin marketplace add shakestzd/moplan"
 echo "     — verify the marketplace is listed and no errors are printed."
 echo
 echo "  2. In Claude Code, run:"
-echo "       /plugin install planbook"
+echo "       /plugin install moplan"
 echo "     — verify the plugin installs and /plan is registered as a"
 echo "     slash command."
 echo
@@ -251,7 +251,7 @@ echo "     — verify the marimo notebook opens in your browser and the"
 echo "     plan picker is visible."
 echo
 echo "  4. Click Finalize on a test plan and confirm:"
-echo "       .planbook/plans/plan-<id>.yaml has status: finalized"
-echo "       .planbook/plans/plan-<id>.html exists and is > 1KB"
-echo "       .planbook/planbook.db has approval rows"
+echo "       .moplan/plans/plan-<id>.yaml has status: finalized"
+echo "       .moplan/plans/plan-<id>.html exists and is > 1KB"
+echo "       .moplan/moplan.db has approval rows"
 echo

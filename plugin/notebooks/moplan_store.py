@@ -1,17 +1,17 @@
-"""PlanbookStore — hybrid storage for the planbook plugin.
+"""MoplanStore — hybrid storage for the moplan plugin.
 
 **Interface contract (HARD GATE — document before any caller refactors)**
 
-PlanbookStore is the single abstraction for planbook project-local state. All
+MoplanStore is the single abstraction for moplan project-local state. All
 notebooks, persistence helpers, and chat backends go through this class.
 
-Layout inside `.planbook/`:
+Layout inside `.moplan/`:
 
-    .planbook/
+    .moplan/
       plans/                  # human-readable, mergeable plan artifacts
         plan-<id>.yaml        # one file per plan (YAML is the source of truth
                               #   for plan structure — slices, questions, critique)
-      planbook.db             # SQLite for state that needs atomic writes
+      moplan.db               # SQLite for state that needs atomic writes
                               # (approvals, question answers, amendments,
                               #  chat sessions, chat message history)
 
@@ -23,24 +23,24 @@ Design decisions embedded in this contract (from plan-9ae3f59b questions):
     concurrent writes from the marimo UI don't corrupt each other.
 
   q-plan-discovery = A
-    `.planbook/` is discovered by walking up from CWD until either:
-      1. `.planbook/` is found at some ancestor, OR
+    `.moplan/` is discovered by walking up from CWD until either:
+      1. `.moplan/` is found at some ancestor, OR
       2. a git repo root is reached (marker: `.git` exists there), OR
       3. the filesystem root is reached.
-    If none found: the store bootstraps `.planbook/` at the git root (or CWD
+    If none found: the store bootstraps `.moplan/` at the git root (or CWD
     if not in a git repo) and LOGS the action clearly. Never silently no-ops
     (per feasibility risk R1).
 
 Discovery contract:
 
-    store = PlanbookStore.discover()          # walks up from Path.cwd()
-    store = PlanbookStore.discover(start=p)   # walks up from `p`
-    store = PlanbookStore(root=Path('/x/.planbook'))   # explicit root
+    store = MoplanStore.discover()          # walks up from Path.cwd()
+    store = MoplanStore.discover(start=p)   # walks up from `p`
+    store = MoplanStore(root=Path('/x/.moplan'))   # explicit root
 
-    store.root         # Path to the .planbook/ directory
-    store.db_path      # Path to .planbook/planbook.db
-    store.plans_dir    # Path to .planbook/plans/
-    store.project_dir  # parent of .planbook/ — the project root
+    store.root         # Path to the .moplan/ directory
+    store.db_path      # Path to .moplan/moplan.db
+    store.plans_dir    # Path to .moplan/plans/
+    store.project_dir  # parent of .moplan/ — the project root
                        # (used as cwd for the claude subprocess so sessions
                        #  bind to the real project, not the notebook dir)
 
@@ -85,10 +85,10 @@ import sys
 from pathlib import Path
 from typing import Any, Optional
 
-__all__ = ["PlanbookStore"]
+__all__ = ["MoplanStore"]
 
-PLANBOOK_DIRNAME = ".planbook"
-PLANBOOK_DB_NAME = "planbook.db"
+MOPLAN_DIRNAME = ".moplan"
+MOPLAN_DB_NAME = "moplan.db"
 PLANS_SUBDIR = "plans"
 
 
@@ -99,23 +99,23 @@ def _log(msg: str) -> None:
     stderr so it does not pollute marimo's stdout / HTML export.
     """
     try:
-        sys.stderr.write(f"[planbook] {msg}\n")
+        sys.stderr.write(f"[moplan] {msg}\n")
         sys.stderr.flush()
     except Exception:
         pass
 
 
-class PlanbookStore:
-    """Planbook-native project storage. See module docstring for the contract."""
+class MoplanStore:
+    """Moplan-native project storage. See module docstring for the contract."""
 
     def __init__(self, root: Path) -> None:
-        """Bind to an existing or to-be-created `.planbook/` directory.
+        """Bind to an existing or to-be-created `.moplan/` directory.
 
         Callers that want discovery semantics should use `discover()` instead
         of constructing directly.
         """
         self.root = Path(root)
-        self.db_path = self.root / PLANBOOK_DB_NAME
+        self.db_path = self.root / MOPLAN_DB_NAME
         self.plans_dir = self.root / PLANS_SUBDIR
         self._ensure_layout()
         self._ensure_schema()
@@ -125,12 +125,12 @@ class PlanbookStore:
     # ------------------------------------------------------------------
 
     @classmethod
-    def discover(cls, start: Optional[Path] = None) -> "PlanbookStore":
-        """Walk up from `start` (or CWD) looking for `.planbook/`.
+    def discover(cls, start: Optional[Path] = None) -> "MoplanStore":
+        """Walk up from `start` (or CWD) looking for `.moplan/`.
 
-        Stops at either (a) the first ancestor that contains `.planbook/`,
+        Stops at either (a) the first ancestor that contains `.moplan/`,
         (b) a git repo root (ancestor containing `.git`), or (c) filesystem
-        root. If `.planbook/` was not found, it is bootstrapped at the git
+        root. If `.moplan/` was not found, it is bootstrapped at the git
         root (or `start` if no git repo) and the action is logged. Never
         silent no-op (per R1).
         """
@@ -138,7 +138,7 @@ class PlanbookStore:
         git_root: Optional[Path] = None
         current = start
         while True:
-            candidate = current / PLANBOOK_DIRNAME
+            candidate = current / MOPLAN_DIRNAME
             if candidate.is_dir():
                 return cls(candidate)
             if git_root is None and (current / ".git").exists():
@@ -153,12 +153,12 @@ class PlanbookStore:
             current = current.parent
 
         bootstrap_at = git_root or start
-        planbook_root = bootstrap_at / PLANBOOK_DIRNAME
+        moplan_root = bootstrap_at / MOPLAN_DIRNAME
         _log(
-            f"bootstrapping new store at {planbook_root} "
+            f"bootstrapping new store at {moplan_root} "
             f"(searched from {start}, git_root={git_root})"
         )
-        return cls(planbook_root)
+        return cls(moplan_root)
 
     # ------------------------------------------------------------------
     # Layout + schema
@@ -193,7 +193,7 @@ class PlanbookStore:
 
     @property
     def project_dir(self) -> Path:
-        """Parent directory of `.planbook/` — the project root.
+        """Parent directory of `.moplan/` — the project root.
 
         Used as the cwd for the claude subprocess so sessions bind to the
         real project, not the notebook directory.
@@ -213,7 +213,7 @@ class PlanbookStore:
 
         Label format: `"<plan_id> — <title>"`. Unreadable files are skipped.
         """
-        import yaml  # local import so `import planbook_store` has no heavy deps
+        import yaml  # local import so `import moplan_store` has no heavy deps
 
         result: dict[str, str] = {}
         for f in sorted(self.plans_dir.glob("plan-*.yaml")):
